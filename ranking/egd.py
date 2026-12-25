@@ -6,8 +6,10 @@ Los datos del torneo van en líneas que parten con punto y coma: "; EV[Nombre]".
 """
 from __future__ import annotations
 
+import random
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import date
 
@@ -18,6 +20,7 @@ from .motor import Registro, id_torneo, normalizar
 from .pais_codigo import codigo
 from .storage import a_csv, leer_fecha
 
+RECONSTRUIDAS = "rondas reconstruidas"      # comentario de los archivos que no traen las rondas verdaderas
 EXTENSIONES = {f".h{n}" for n in range(10)}
 COLUMNAS_PARTIDAS = ["torneo", "fecha", "blancas", "negras", "handicap", "ganador", "rango_blancas", "rango_negras"]
 COLUMNAS_POSICIONES = ["torneo", "fecha", "posicion", "jugador", "pais", "puntos", "mms", "sos", "sosos", "rondas"]
@@ -56,6 +59,7 @@ class Archivo:
     pais: str                       # país donde se jugó, si el archivo lo dice
     filas: list[Fila]
     avisos: list[str]
+    reconstruidas: bool = False     # las rondas no son las verdaderas: no se muestran
     archivo: str = ""
 
     @property
@@ -96,6 +100,7 @@ def _grado(rango: str) -> int:
 def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date | None = None) -> Archivo:
     """Lee un archivo de la EGD. Reúne todos los errores antes de fallar."""
     datos: dict[str, str] = {}
+    reconstruidas = False
     criterios: list[str] = []
     errores: list[str] = []
     avisos: list[str] = []
@@ -105,6 +110,7 @@ def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date |
             datos.setdefault(m[1], m[2].strip())
             continue
         if linea.lstrip().startswith(";"):
+            reconstruidas = reconstruidas or RECONSTRUIDAS in normalizar(linea)
             if m := re.match(r"\s*;\s*Pl\s+Name\s+Rk\s+Co\s+Club\s*(.*)$", linea, re.IGNORECASE):
                 criterios = [x.lower() for x in _CRITERIO.findall(m[1].upper())]
             continue
@@ -196,7 +202,7 @@ def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date |
                     r.color = ("w" if dif > 0 else "b") if r.handicap else ""
         if any(r.handicap for r in sin_color):
             avisos.append(f"HÁNDICAP: el archivo no lo trae partida por partida; se calculó como la diferencia de rango menos {reduccion}")
-    return Archivo(nombre, fecha, ciudad, pais, filas, avisos)
+    return Archivo(nombre, fecha, ciudad, pais, filas, avisos, reconstruidas)
 
 
 def _comprobar(filas: list[Fila], archivo: str) -> None:
@@ -246,6 +252,9 @@ def posiciones(a: Archivo) -> list[list]:
     """Filas para resultados/."""
     salida = []
     for f in a.filas:
+        if a.reconstruidas:
+            salida.append([a.nombre, a.fecha.isoformat(), f.posicion, f.nombre, f.pais, "", "", "", "", ""])
+            continue
         puntos = sum({"+": 1, "=": .5}.get(r.resultado, 0) for r in f.rondas)
         rondas = " ".join(f"{0 if r.rival is None else r.rival + 1}{r.resultado}{'!' if r.ausente and r.rival is not None else ''}"
                           for r in f.rondas)
@@ -315,16 +324,100 @@ def _club(club: str) -> str:
     return "".join(x[0] for x in palabras if x[0].isalpha())[:4].upper() or "xxx"
 
 
+def _en_orden(pares: list[tuple[int, int]], total: int) -> list[int] | None:
+    """Ronda de cada partida, suponiendo que las de un mismo jugador están anotadas en orden. None si no resulta."""
+    ocupadas: dict[int, set[int]] = {}
+    ronda, intentos = [0] * len(pares), 0
+    seguidas = [bool(i and set(p) & set(pares[i - 1])) for i, p in enumerate(pares)]
+    i, desde = 0, 0
+    while i < len(pares):
+        a, b = pares[i]
+        minimo = max(desde, ronda[i - 1] + 1 if seguidas[i] else 0)
+        libre = next((k for k in range(minimo, total) if k not in ocupadas.setdefault(a, set())
+                      and k not in ocupadas.setdefault(b, set())), None)
+        intentos += 1
+        if intentos > 20000:
+            return None
+        if libre is None:                               # vuelve a la partida anterior y prueba otra ronda
+            i -= 1
+            if i < 0:
+                return None
+            a, b = pares[i]
+            ocupadas[a].discard(ronda[i])
+            ocupadas[b].discard(ronda[i])
+            desde = ronda[i] + 1
+            continue
+        ronda[i], desde = libre, 0
+        ocupadas[a].add(libre)
+        ocupadas[b].add(libre)
+        i += 1
+    return ronda
+
+
+def _a_presion(pares: list[tuple[int, int]], total: int) -> list[int] | None:
+    """Ronda de cada partida, moviendo de ronda las que estorban hasta que todas quepan."""
+    azar = random.Random(1)                             # fijo: el mismo torneo da siempre el mismo archivo
+    ronda, juega = [-1] * len(pares), {j: [-1] * total for p in pares for j in p}
+
+    def mover(i: int, k: int) -> None:
+        for j in pares[i]:
+            if ronda[i] >= 0 and juega[j][ronda[i]] == i:
+                juega[j][ronda[i]] = -1
+            if k >= 0:
+                juega[j][k] = i
+        ronda[i] = k
+
+    pendientes = list(range(len(pares)))
+    for _ in range(1500 * len(pares)):
+        if not pendientes:
+            return ronda
+        i = pendientes.pop(azar.randrange(len(pendientes)))
+        a, b = pares[i]
+        libres = [[k for k in range(total) if juega[j][k] < 0] for j in (a, b)]
+        if comunes := set(libres[0]) & set(libres[1]):
+            mover(i, min(comunes))
+            continue
+        if azar.random() < .1:                          # a veces, un cambio al azar para no quedar dando vueltas
+            k = azar.randrange(total)
+            for x in {juega[a][k], juega[b][k]} - {-1}:
+                mover(x, -1)
+                pendientes.append(x)
+            mover(i, k)
+            continue
+        ka, kb = azar.choice(libres[0]), azar.choice(libres[1])
+        # Partidas encadenadas desde b en las rondas ka y kb: al intercambiarlas, b queda libre en ka
+        cadena, j, k = [], b, ka
+        while (x := juega[j][k]) >= 0:
+            cadena.append(x)
+            j, k = sum(pares[x]) - j, ka + kb - k
+        if j != a:
+            nuevas = [(x, ka + kb - ronda[x]) for x in cadena]
+            for x in cadena:
+                mover(x, -1)
+            for x, k in nuevas:
+                mover(x, k)
+        else:
+            mover(cadena[0], -1)
+            pendientes.append(cadena[0])
+        mover(i, ka)
+    return None
+
+
 def _repartir(juegos: list[tuple[int, int, str]], n: int) -> list[list[Ronda]]:
-    """Ordena en rondas partidas de las que no se sabe la ronda: nadie juega dos veces en la misma."""
-    rondas: list[dict[int, Ronda]] = []
-    for a, b, resultado in juegos:
-        libre = next((r for r in rondas if a not in r and b not in r), None)
-        if libre is None:
-            rondas.append(libre := {})
-        libre[a] = Ronda(b, resultado)
-        libre[b] = Ronda(a, {"+": "-", "-": "+", "=": "="}[resultado])
-    return [[r.get(i) or Ronda(None, "-") for r in rondas] for i in range(n)]
+    """Ordena en rondas partidas de las que no se sabe la ronda: nadie juega dos veces en la misma.
+
+    Usa la menor cantidad posible, que casi siempre es la de partidas de quien más jugó.
+    """
+    pares = [(a, b) for a, b, _ in juegos]
+    veces = Counter(j for p in pares for j in p)
+    total = max(*veces.values(), -(-len(pares) // (len(veces) // 2)))      # con jugadores impares, alguien descansa
+    while (ronda := _en_orden(pares, total) or _a_presion(pares, total)) is None:
+        total += 1
+    filas = [[Ronda(None, "-") for _ in range(total)] for _ in range(n)]
+    for k, (a, b, resultado) in zip(ronda, juegos):
+        filas[a][k] = Ronda(b, resultado)
+        filas[b][k] = Ronda(a, {"+": "-", "-": "+", "=": "="}[resultado])
+    return filas
 
 
 def _n(x: float) -> str:
@@ -377,7 +470,6 @@ def escribir(reg: Registro, t: Torneo, ciudad: str = "", clubes: dict[str, str] 
         if not avisos:
             avisos.append("RONDAS: no se sabe en qué ronda fue cada partida; se repartieron para que nadie juegue dos veces en la misma")
     # Color y hándicap, desde las partidas
-    usadas: dict[frozenset, int] = {}
     for k in range(len(filas[orden[0]])):
         for i, j in enumerate(orden):
             r = filas[j][k]
@@ -385,8 +477,10 @@ def escribir(reg: Registro, t: Torneo, ciudad: str = "", clubes: dict[str, str] 
                 continue
             clave = frozenset((j, orden[r.rival]))
             opciones = juegos[clave]
-            p = opciones[min(usadas.get(clave, 0), len(opciones) - 1)]
-            usadas[clave] = usadas.get(clave, 0) + 1
+            gana_j = {"+": 1, "=": 0, "-": -1}[r.resultado]      # si jugaron más de una vez, la de este resultado
+            p = next((x for x in opciones if {"B": 1, "E": 0, "N": -1}[x.ganador] * (1 if x.blancas == j else -1) == gana_j), opciones[0])
+            if len(opciones) > 1:
+                opciones.remove(p)
             o = filas[orden[r.rival]][k]
             r.handicap = o.handicap = p.handicap
             r.color, o.color = ("w", "b") if p.blancas == j else ("b", "w")
@@ -410,6 +504,8 @@ def escribir(reg: Registro, t: Torneo, ciudad: str = "", clubes: dict[str, str] 
     texto += [f"; TM[{minutos}]"] if minutos else []
     nombres = {j: _apellido_nombre(reg.jugadores[j].nombre, pilas) for j in orden}
     ancho = max(30, *(len(x) for x in nombres.values()))
+    if not con_rondas:
+        texto.append(f"; {RECONSTRUIDAS}")
     cab = {"mms": "MMS", "puntos": "NBW", "sos": "SOS", "sosos": "SOSOS"}
     texto += [";", f"; Pl {'Name':<{ancho}} Rk  Co Club " + " ".join(f"{cab[k]:>5}" for k in claves)]
     previa = None

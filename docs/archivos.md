@@ -92,7 +92,8 @@ y al de posiciones:
 **Para guardar un torneo en este formato**, en un computador: `python main.py exportar "Copa Apertura"`. Queda en
 `reportes/egd/`. Con `--fecha` se elige entre torneos del mismo nombre; `--clase A`, `--komi 7.5` y `--minutos 60` agregan
 esos datos. Las victorias por ausencia quedan como `0+`. Si el torneo no tiene tabla de posiciones, no se sabe en qué
-ronda fue cada partida: se reparten en rondas posibles y se avisa.
+ronda fue cada partida: se reparten en la menor cantidad de rondas posible y se avisa. Ese archivo lleva la línea
+`; rondas reconstruidas`; si lo subes, la página no muestra esas rondas como si fueran las verdaderas.
 
 ## Ligas: `ligas.csv`
 

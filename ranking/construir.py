@@ -8,12 +8,13 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from . import ambito, resultados
+from . import ambito, egd, resultados
+from . import config as c
 from . import rating as rt
-from .models import Ajuste, ErrorRanking, Inicial
+from .models import Ajuste, ErrorRanking, FilaPartida, Inicial, TorneoLeido
 from .motor import Registro, id_torneo, normalizar
 from .pais_codigo import codigo
-from .storage import leer_csv, leer_fecha, leer_torneos
+from .storage import leer_csv, leer_fecha, leer_texto, leer_torneos
 
 CARPETAS = ("torneos", "ligas")
 
@@ -21,6 +22,34 @@ CARPETAS = ("torneos", "ligas")
 def _tabla(carpeta: Path, nombre: str, columnas: list[str], reg: Registro) -> list[tuple[int, dict]]:
     ruta = carpeta / nombre
     return leer_csv(ruta, columnas)[0] if ruta.exists() else []
+
+
+def _de_egd(carpeta: Path, leidos: list[TorneoLeido], errores: list[str]) -> list[egd.Archivo]:
+    """Torneos en el formato de la EGD (.h9). Necesita los nombres ya conocidos para ordenar apellido y nombre."""
+    conocidos = [n for t in leidos for f in t.filas for n in (f.blancas, f.negras)]
+    for tabla in ("perfiles/perfiles.csv", "paises.csv", "ajustes.csv"):
+        conocidos += [f["jugador"] for _, f in _tabla(carpeta, tabla, ["jugador"], None)]
+    # Un mismo nombre puede venir con y sin tildes: basta la primera forma
+    nombres = {normalizar(n): n for n in reversed(conocidos)}
+    salida = []
+    for sub in CARPETAS:
+        base = carpeta / sub
+        for archivo in sorted(x for x in base.iterdir() if x.suffix.lower() in egd.EXTENSIONES) if base.is_dir() else []:
+            try:
+                a = egd.leer(leer_texto(archivo), archivo.name, nombres.values())
+                juegos = egd.partidas(a)
+                if not juegos:
+                    raise ErrorRanking(f"{archivo.name}: no tiene ninguna partida jugada")
+            except ErrorRanking as e:
+                errores.append(f"en la carpeta {sub}/, {e}")
+                continue
+            for f in a.filas:
+                nombres.setdefault(normalizar(f.nombre), f.nombre)
+            leidos.append(TorneoLeido(a.nombre, a.fecha, archivo.name, [
+                FilaPartida(f"{archivo.name}, partida {i}", *x[2:]) for i, x in enumerate(juegos, 1)]))
+            a.archivo = archivo.name
+            salida.append(a)
+    return salida
 
 
 def armar(carpeta: Path) -> Registro:
@@ -37,9 +66,14 @@ def armar(carpeta: Path) -> Registro:
                 reg.avisos += avisos
             except ErrorRanking as e:
                 errores.append(f"en la carpeta {sub}/, {e}")
+    de_egd = _de_egd(carpeta, leidos, errores)
     if errores:
         raise ErrorRanking("\n".join(errores))
     tipos, cuentan = ambito.tipos(carpeta), []
+    for a in de_egd:
+        reg.avisos += a.avisos
+        if a.pais not in ("", c.PAIS):          # el archivo dice que se jugó en otro país
+            tipos[a.id] = tipos.get(a.id) or "Internacional"
     for t in leidos:
         if motivo := ambito.motivo_exclusion(t.nombre, tipos.get(id_torneo(t.nombre, t.fecha), "")):
             reg.avisos.append(f"NO CUENTA: '{t.nombre}' ({t.fecha}): {motivo}")
@@ -48,7 +82,13 @@ def armar(carpeta: Path) -> Registro:
     reg.incorporar(cuentan)
     _ajustes(carpeta, reg)
     _paises(carpeta, reg)
-    resultados.cargar(carpeta / "resultados", reg)
+    for a in de_egd:
+        if otro := egd.ya_cargado(a, reg):
+            raise ErrorRanking(f"{a.archivo}: '{a.nombre}' ({a.fecha}) tiene las mismas partidas que '{otro.nombre}' ({otro.fecha}). "
+                               "Deja uno solo de los dos, para no contarlo dos veces")
+    reg.de_egd = {a.id: a for a in de_egd if a.id in {t.id for t in reg.torneos}}
+    resultados.cargar(carpeta / "resultados", reg, [
+        (a.archivo, [dict(zip(egd.COLUMNAS_POSICIONES, map(str, f))) for f in egd.posiciones(a)]) for a in reg.de_egd.values()])
     return reg
 
 

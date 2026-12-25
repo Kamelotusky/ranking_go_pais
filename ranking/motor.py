@@ -36,6 +36,7 @@ class Registro:
     avisados: set[tuple[str, str]] = field(default_factory=set)
     avisos: list[str] = field(default_factory=list)
     distintos: set[frozenset[str]] = field(default_factory=set)     # pares ya revisados (distintos.csv)
+    de_egd: dict[str, object] = field(default_factory=dict)         # torneos leídos de un .h9 (egd.Archivo)
     # Índices derivados de los torneos ya aplicados
     ultimo: dict[str, Torneo] = field(default_factory=dict)
     mejor_declarado: dict[str, float] = field(default_factory=dict)

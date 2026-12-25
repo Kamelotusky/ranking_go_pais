@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from .models import ErrorRanking
-from .motor import Registro, id_torneo
+from .motor import Registro, id_torneo, normalizar
 from .pais_codigo import codigo
 from .storage import leer_csv, leer_fecha
 
@@ -57,28 +57,40 @@ def oficial(f: dict) -> dict | None:
     return datos
 
 
-def cargar(carpeta: Path, reg: Registro) -> None:
-    """Lee todos los CSV de la carpeta y los asocia con los torneos."""
+def _clave(f: dict) -> tuple:
+    try:
+        return normalizar(f["torneo"]), leer_fecha(f["fecha"])
+    except ValueError:
+        return normalizar(f["torneo"]), f["fecha"]
+
+
+def cargar(carpeta: Path, reg: Registro, extra: list[tuple[str, list[dict]]] = []) -> None:
+    """Lee todos los CSV de la carpeta y los asocia con los torneos.
+
+    `extra` son tablas de otros archivos (.h9): se usan si el torneo no tiene CSV propio.
+    """
     reg.posiciones.clear()
     reg.oficiales.clear()
-    if not carpeta.is_dir():
-        return
     procesados = {t.id for t in reg.torneos}
     pendientes: set[str] = set()
-    for archivo in sorted(x for x in carpeta.iterdir() if x.suffix.lower() == ".csv"):
+    tablas = []
+    for archivo in sorted(x for x in carpeta.iterdir() if x.suffix.lower() == ".csv") if carpeta.is_dir() else []:
         try:
-            filas, _ = leer_csv(archivo, COLUMNAS)
+            tablas.append((archivo.name, leer_csv(archivo, COLUMNAS)[0]))
         except ErrorRanking as e:
             reg.avisos.append(f"RESULTADOS: {e}")
-            continue
+    con_csv = {_clave(f) for _, filas in tablas for _, f in filas}
+    tablas += [(n, list(enumerate(filas, 1))) for n, filas in extra
+               if _clave(filas[0]) not in con_csv]      # manda el CSV de resultados/
+    for nombre, filas in tablas:
         for linea, f in filas:
-            donde = f"RESULTADOS: {archivo.name}, línea {linea}"
+            donde = f"RESULTADOS: {nombre}, línea {linea}"
             try:
                 tid = id_torneo(f["torneo"], leer_fecha(f["fecha"]))
                 if not f["posicion"].isdecimal() or int(f["posicion"]) < 1:
                     raise ValueError(f"posición no válida: '{f['posicion']}'")
                 if tid not in procesados:
-                    pendientes.add(f"{archivo.name}: '{f['torneo']}' ({f['fecha']})")
+                    pendientes.add(f"{nombre}: '{f['torneo']}' ({f['fecha']})")
                     continue
                 jugador = reg.buscar(f["jugador"])
                 if jugador is None:

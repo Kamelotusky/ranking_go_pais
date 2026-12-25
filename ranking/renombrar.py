@@ -6,6 +6,7 @@ import io
 import json
 from pathlib import Path
 
+from . import egd
 from .models import ErrorRanking
 from .motor import normalizar
 from .storage import escribir, leer_texto
@@ -52,6 +53,8 @@ def preparar(carpeta: Path, viejo: str, nuevo: str) -> dict[Path, tuple[str, int
             continue
         for ruta in sorted((carpeta / sub).iterdir()):
             cambiar = {".csv": _csv, ".json": _json}.get(ruta.suffix.lower())
+            if ruta.suffix.lower() in egd.EXTENSIONES and sub in ("torneos", "ligas"):
+                cambiar = egd.renombrar
             if not cambiar:
                 continue
             try:

@@ -1,0 +1,37 @@
+{
+  "codigo": "ZZ",
+  "pais": "Mi país",
+  "gentilicio_plural": "nacionales",
+  "titulo": "",
+  "autor": "",
+  "autor_desde": "",
+  "contacto": "",
+  "meses_activo": 24,
+  "liga_equipos": {
+    "prefijo": "PGLATC",
+    "nombre": "Liga Pandanet",
+    "descripcion": "Es una liga de países por equipos que se juega por internet. Se conoce el resultado de cada partida."
+  },
+  "internacionales_admitidos": [],
+  "por_que_internacionales": "",
+  "otros_torneos": [
+    {
+      "id": "kpmc",
+      "nombre": "KPMC",
+      "contiene": ["kpmc", "korea prime minister"],
+      "texto": "Korea Prime Minister Cup, campeonato internacional amateur que se juega en Corea del Sur.",
+      "por_que": "",
+      "algunas_cuentan": false
+    },
+    {
+      "id": "wagc",
+      "nombre": "WAGC",
+      "contiene": ["wagc", "mundial amateur", "world amateur"],
+      "texto": "Campeonato Mundial Amateur de Go.",
+      "por_que": "",
+      "algunas_cuentan": false
+    }
+  ],
+  "manuales": [],
+  "patron_privado": ""
+}

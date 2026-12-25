@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<style>
+:root{color-scheme:light;--plano:#f9f9f9;--sup:#fff;--tinta:#191919;--tinta2:#666;--linea:#e7e7e7;--foco:#eef4fc;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--ok:#1d7a3e;--mal:#b3261e}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--plano:#0b0b0b;--sup:#191919;--tinta:#efefef;--tinta2:#9c9c9c;--linea:#303030;--foco:#202a36;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--ok:#5cc985;--mal:#f08178}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--plano);color:var(--tinta);font:15px/1.45 system-ui,"Segoe UI",sans-serif}
+main{max-width:1640px;margin:0 auto;padding:24px 20px 48px}
+h1{font-size:24px;margin:0}h1:focus{outline:none}
+#menu{background:var(--sup);border-bottom:1px solid var(--linea)}#menu div{max-width:1640px;margin:0 auto;padding:0 20px;display:flex;flex-wrap:wrap;align-items:center;gap:0 28px}
+#menu strong{padding:12px 0}#menu nav{display:flex;gap:24px}#menu nav a{color:var(--tinta2);text-decoration:none;padding:12px 0 10px;border-bottom:2px solid transparent}
+#menu nav a:hover{color:var(--tinta)}#menu nav a[aria-current]{color:var(--tinta);font-weight:600;border-color:var(--s1)}
+.otros{position:relative;display:flex}.otros button{font:inherit;color:var(--tinta2);background:none;border:0;border-bottom:2px solid transparent;padding:12px 0 10px;cursor:pointer}.otros button:hover{color:var(--tinta)}.otros button::after{content:"";display:inline-block;width:6px;height:6px;margin:0 2px 3px 8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}.otros.activo button{color:var(--tinta);font-weight:600;border-color:var(--s1)}
+#submenu:not([hidden]){position:absolute;z-index:6;top:calc(100% + 2px);left:-12px;min-width:150px;display:grid;padding:6px;background:var(--sup);border:1px solid var(--linea);border-radius:10px;box-shadow:0 4px 14px #0002}#menu nav #submenu a{padding:9px 12px;border:0;border-radius:7px}#menu nav #submenu a:hover,#menu nav #submenu a:focus-visible{background:var(--foco)}
+h2{font-size:16px;margin:0 0 4px}
+.sub{color:var(--tinta2);margin:2px 0 18px}
+.grilla{display:grid;grid-template:"jug centro tor" auto/340px minmax(0,1fr) 264px;gap:16px;align-items:start}
+#pJug{grid-area:jug}#pTor{grid-area:tor}#vistaTorneo,#vistaJugadores{grid-area:centro;min-width:0}
+.panel{background:var(--sup);border:1px solid var(--linea);border-radius:10px;padding:14px}
+#filtros{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 6px}#filtros label{display:flex;align-items:center;gap:7px;cursor:pointer}#filtros input{width:16px;height:16px;margin:0;accent-color:var(--s1)}
+.pais{color:var(--tinta2);font-weight:400;font-size:12px;margin-left:2px}
+input{width:100%;font:inherit;color:inherit;background:var(--plano);border:1px solid var(--linea);border-radius:7px;padding:8px 10px;margin-bottom:8px}
+#lista,#torneos{list-style:none;margin:0;padding:0;max-height:640px;overflow:auto;scrollbar-gutter:stable}
+#torneos button,#cabt{display:grid;overflow-wrap:break-word;grid-template-columns:minmax(0,1fr) 34px;gap:6px;width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:6px;padding:7px 6px;cursor:pointer}
+#torneos button:hover{background:var(--plano)}#torneos button[aria-pressed=true]{background:var(--foco);font-weight:600}#torneos .n:not(.num){display:block;font-size:13px}#torneos .n{color:var(--tinta2);font-weight:400}
+a.enlace{display:inline-block}.enlace{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left;text-decoration:underline;text-decoration-color:var(--linea);text-underline-offset:3px}.enlace:hover{text-decoration-color:currentColor}
+.juego{display:inline-block;min-width:34px;font-variant-numeric:tabular-nums;color:var(--tinta2)}.juego.g{color:var(--tinta);font-weight:600}
+.descripcion{max-width:720px;margin:0;line-height:1.6;overflow-wrap:anywhere}.volver{margin-bottom:10px}.nota{color:var(--tinta2);font-size:13px;margin:10px 0 0}
+#cab,#lista button{display:grid;overflow-wrap:break-word;grid-template-columns:22px minmax(0,1fr) 30px 44px 44px;gap:5px;width:100%;font:inherit;color:inherit;text-align:left;background:none;border:0;border-radius:6px;padding:7px 6px;cursor:pointer}
+#cab,#cabt{color:var(--tinta2);font-size:13px;padding:4px 6px;margin-right:0;scrollbar-gutter:stable;overflow:hidden}#cabt{cursor:default}
+#lista button:hover{background:var(--plano)}#lista button[aria-pressed=true]{background:var(--foco);font-weight:600}
+#lista .n{color:var(--tinta2);font-weight:400}.num{text-align:right;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+.derecha{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
+#perfiles{display:grid;gap:12px}#perfiles.varios{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.perfil{display:flex;gap:16px;align-items:center;min-width:0}.perfil img{width:104px;height:104px;object-fit:cover;border-radius:10px;flex:none;background:var(--plano)}
+.perfil h2{font-size:20px}.perfil p{margin:2px 0 0;overflow-wrap:anywhere}.perfil .club{color:var(--tinta2)}
+.varios .perfil{gap:10px}.varios .perfil img{width:52px;height:52px;border-radius:8px}.varios .perfil h2{font-size:15px}
+#leyenda{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.descargar{font:inherit;font-size:12px;color:inherit;background:none;border:1px solid var(--linea);border-radius:99px;padding:1px 8px;cursor:pointer;white-space:nowrap}.descargar:hover{background:var(--plano)}td.ajusta,th.ajusta{white-space:normal;min-width:150px}td.centro,th.centro{text-align:center;padding-left:6px;padding-right:6px}td.centro .juego{margin:0}
+#leyenda button{font:inherit;font-size:14px;color:inherit;background:none;border:1px solid var(--linea);border-radius:99px;padding:3px 10px;cursor:pointer}
+.clave{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.marco{position:relative}svg{display:block;width:100%;height:400px}
+svg text{fill:var(--tinta2);font-size:12px}svg text.fin{fill:var(--tinta);font-size:13px}
+.globo{position:absolute;top:0;left:0;pointer-events:none;background:var(--sup);border:1px solid var(--linea);border-radius:8px;box-shadow:0 4px 14px #0002;padding:9px 11px;font-size:13px;max-width:300px;visibility:hidden}
+.globo .t{color:var(--tinta2);margin-bottom:4px}
+.ficha td:last-child{white-space:normal;min-width:90px}.ficha h2{display:flex;align-items:center}.ficha h2 .enlace{margin-left:auto;font-size:13px;font-weight:400;white-space:nowrap}.ficha p{margin:0 0 8px;color:var(--tinta2)}
+.rodar{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}
+th{color:var(--tinta2);font-weight:500;text-align:left}th,td{padding:6px 8px 6px 0;border-bottom:1px solid var(--linea);white-space:nowrap}th.num{text-align:right}
+td.num+td:not(.num),th.num+th:not(.num){padding-left:8px}
+#aviso{color:var(--tinta2);font-size:13px;min-height:18px;margin:0 0 4px}
+#pagina{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}#pagina .sub{margin-bottom:0}
+#pagina h2{margin-bottom:8px}#pagina p.nota{margin-top:8px}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.lado{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+tr.temporada td{background:var(--plano)}.fichas{display:flex;flex-wrap:wrap;gap:4px 14px}.fichas .ficha{white-space:nowrap}.gano{color:var(--ok)}.perdio{color:var(--mal)}tr.temporada .enlace{font-weight:600}tr.encuentro td:nth-child(2){padding-left:26px}.flecha{display:inline-block;width:1em}.marcador{margin:0}
+.tentativo{border-left:4px solid var(--s4);background:var(--plano);padding:10px 14px;border-radius:8px;margin:0 0 16px;font-size:14px}.etiqueta{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;border:1px solid var(--s4);color:var(--tinta2);vertical-align:middle}
+.fototorneo:only-child{margin-bottom:0}.fotolibre{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}.fototorneo{display:block;max-width:100%;max-height:480px;margin:0 auto 16px;border-radius:12px;background:var(--plano)}
+.cabeza{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:center;justify-content:space-between}.cabeza .perfil{flex:1 1 340px}.cabeza .perfil img{width:132px;height:132px}.cabeza h1{overflow-wrap:anywhere}
+.nivel{flex:0 1 300px;min-width:240px}.nivel b{font-size:34px;line-height:1.1;font-weight:650}.nivel .r{font-size:17px;margin-left:10px;color:var(--tinta2)}.nivel p{margin:6px 0 0;color:var(--tinta2);font-size:13px}
+.pista{height:6px;border-radius:3px;background:var(--linea);margin-top:10px;overflow:hidden}.pista i{display:block;height:100%;background:var(--s1)}
+.datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 20px;margin:0}.datos dt{color:var(--tinta2);font-size:13px}.datos dd{margin:0;font-size:20px;font-weight:600;overflow-wrap:anywhere}.datos small{display:block;font-size:13px;font-weight:400;color:var(--tinta2)}
+.controles{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-bottom:8px}.controles input[type=search]{width:290px;max-width:100%;margin:0}.controles label{display:flex;align-items:center;gap:7px;cursor:pointer}.controles input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--s1)}
+select{font:inherit;color:inherit;background:var(--plano);border:1px solid var(--linea);border-radius:7px;padding:7px 8px}
+th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}th button:hover,th[aria-sort] button{color:var(--tinta)}th[aria-sort] button{font-weight:600}
+tr.elegible:hover td{background:var(--plano)}.partidas td{background:var(--plano);white-space:normal;padding:8px 10px}.partidas ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:4px 20px}
+.partidas b{display:inline-block;min-width:62px}.partidas .p b{font-weight:400;color:var(--tinta2)}
+.columnas{display:flex;align-items:flex-end;gap:2px;height:170px;border-bottom:1px solid var(--linea)}.columnas>*{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:12px;color:var(--tinta2);text-decoration:none}
+.columnas i{display:block;width:100%;max-width:34px;background:var(--s1);border-radius:4px 4px 0 0}.columnas>:hover i,.columnas>:focus-visible i{opacity:.7}.columnas>button{font:inherit;background:none;border:0;padding:0;cursor:pointer}.columnas.filtrada>:not(.sel) i{opacity:.3}.columnas.filtrada>:not(.sel):hover i{opacity:.6}
+.pies{display:flex;gap:2px;font-size:12px;color:var(--tinta2);margin-top:4px}.pies span{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap}
+.balance{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;gap:8px 12px;align-items:center;font-size:14px}.balance .b{display:flex;gap:2px;height:14px}.balance .b i{border-radius:3px;background:var(--s1)}.balance .b i.x{background:var(--linea)}.balance .num{color:var(--tinta2)}
+.cambios{display:grid;grid-template-columns:minmax(0,1fr) 110px 40px;gap:5px 8px;align-items:center;font-size:14px}.cambios .b{position:relative;height:12px}.cambios .b::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--linea)}.cambios .b i{position:absolute;top:0;height:100%;border-radius:3px}
+.entre{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px}
+#nube{position:fixed;z-index:5}
+.lado9{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}
+@media (max-width:980px){.dos,.lado,.lado9{grid-template-columns:minmax(0,1fr)}}
+.portada{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.portada>div{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.presenta h1{font-size:30px;line-height:1.2}.presenta p{margin:6px 0 0;color:var(--tinta2);max-width:70ch}.presenta .busca{position:relative;max-width:520px;margin-top:16px}.presenta input{margin:0;padding:11px 14px;font-size:16px}
+.hallazgos{position:absolute;z-index:4;left:0;right:0;top:calc(100% + 4px);list-style:none;margin:0;padding:6px;background:var(--sup);border:1px solid var(--linea);border-radius:10px;box-shadow:0 4px 14px #0002}.hallazgos a{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:7px;color:inherit;text-decoration:none}.hallazgos a:hover,.hallazgos a:focus{background:var(--foco)}.hallazgos li>span{display:block;padding:8px 10px;color:var(--tinta2)}
+.accesos{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.accesos a{color:inherit;text-decoration:none}.accesos a:hover{border-color:var(--s1)}.accesos b{display:block;font-size:16px}.accesos span{color:var(--tinta2);font-size:13px}
+.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}.galeria.pocas{grid-template-columns:repeat(3,minmax(0,1fr))}.galeria a{color:inherit;text-decoration:none;font-size:14px;line-height:1.3;overflow-wrap:break-word}.galeria a:hover b{text-decoration:underline}.galeria img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;background:var(--plano);margin-bottom:6px}.galeria b{font-weight:500;display:block}.galeria span{color:var(--tinta2);font-size:13px}
+.info{max-width:820px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.info .sub{margin:-10px 0 0}.info .panel{padding:18px 20px}#pagina .info .panel h3{font-size:15px;margin:20px 0 6px}.info p,.info li{line-height:1.6}.info .panel>p{margin:0 0 10px}.info ol{margin:0 0 4px;padding-left:22px}.info ol li{margin:6px 0}.info .enlace{display:inline}.info td{white-space:normal;vertical-align:top}.formula{margin:10px 0;padding:12px 14px;background:var(--plano);border:1px solid var(--linea);border-radius:8px;font:13px/1.7 ui-monospace,Consolas,Menlo,monospace;overflow-x:auto;white-space:pre}.listado{columns:2;column-gap:28px;margin:0 0 4px;padding-left:20px}.listado li{margin:3px 0;break-inside:avoid}@media (max-width:600px){.listado{columns:1}.info .panel{padding:14px}.formula{white-space:pre-wrap;font-size:12px}}.reglas{margin:0 0 12px;padding-left:20px}.reglas li{margin:6px 0}.reglas+h3{margin-top:14px}#pagina .panel h3{font-size:14px;margin:0 0 4px}.ultimos{list-style:none;margin:0;padding:0}.ultimos li{padding:9px 0;border-top:1px solid var(--linea)}.ultimos li:first-child{border:0;padding-top:2px}.ultimos p{margin:2px 0 0;color:var(--tinta2);font-size:13px}.mas{margin:10px 0 0}.fotoultimo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:10px;margin:0 0 10px;background:var(--plano)}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.album button{padding:0;border:0;background:none;cursor:zoom-in;border-radius:8px}.album img,.albumes img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--plano)}
+.albumes{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px 14px}.albumes a{color:inherit;text-decoration:none;font-size:14px}.albumes a:hover b{text-decoration:underline}.albumes b{display:block;font-weight:500;margin-top:6px}.albumes span{color:var(--tinta2);font-size:13px}
+#autoria{max-width:1240px;margin:36px auto 0;color:var(--tinta2);font-size:13px;line-height:1.6}#autoria div{border-top:1px solid var(--linea);padding-top:16px}#autoria p{margin:0;overflow-wrap:anywhere}#autoria b{color:var(--tinta);font-weight:600}
+#visor{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#000e;color:#fff}#visor::backdrop{background:#000}#visor[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#visor img{width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}#visor div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px}#visor span{font-size:14px;overflow-wrap:anywhere}#visor button{font:inherit;color:#fff;background:#fff2;border:0;border-radius:99px;min-width:44px;min-height:44px;padding:0 16px;cursor:pointer}#visor button:hover{background:#fff4}#visor button:focus-visible{outline-color:#fff}
+@media (max-width:600px){.album{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.albumes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.portada{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){#menu nav{flex-wrap:wrap;gap:0 18px}#menu nav a,.otros button{padding:7px 0 6px}#menu strong{padding:10px 0 2px}.accesos{grid-template-columns:repeat(2,minmax(0,1fr))}#pagina td:has(a[href^="#/torneo/"]){white-space:normal;min-width:110px}.opc{display:none}.cabeza .perfil img{width:88px;height:88px}.columnas{height:130px}.columnas .v{display:none}.nivel{flex-basis:100%}}
+@media (max-width:1500px){.grilla{grid-template-columns:316px minmax(0,1fr) 224px;gap:12px}table{font-size:13px}.panel{padding:12px}.juego{min-width:31px}}
+@media (max-width:1180px){.grilla{grid-template:"jug centro" auto "tor centro" 1fr/316px minmax(0,1fr)}#lista{max-height:420px}#torneos{max-height:330px}}
+@media (max-width:820px){.grilla{grid-template:"jug" auto "centro" auto "tor" auto/minmax(0,1fr)}#lista,#torneos{max-height:260px}}
+</style>
+</head>
+<body>
+<header id="menu"><div><strong>{{TITULO}}</strong><nav aria-label="Principal"><a href="#/">Inicio</a><a href="#/jugadores">Jugadores</a><a href="#/comparar">Comparar</a><a href="#/torneos">Torneos</a><a href="#/ligas">Ligas</a><span class="otros" id="otros"><button type="button" aria-expanded="false" aria-controls="submenu">Otros torneos</button><span id="submenu" hidden></span></span><a href="#/galeria">Galería</a><a href="#/info">Info</a></nav></div></header>
+<main>
+<div id="inicio">
+<h1 tabindex="-1">Progreso y torneos</h1>
+<p class="sub" id="sub"></p>
+<div class="grilla">
+<section class="panel" id="pJug">
+<h2>Jugadores</h2>
+<input id="buscar" type="search" placeholder="Buscar por nombre, club o país" autocomplete="off" aria-label="Buscar jugador">
+<div id="filtros"><label><input type="checkbox" data-filtro="nacionales" autocomplete="off" checked> <span class="txtNacionales">Nacionales</span></label>
+<label><input type="checkbox" data-filtro="activos" autocomplete="off" checked> <span class="txtActivos">Activos</span></label></div>
+<p id="aviso" role="status">Elige hasta 4 jugadores para compararlos.</p>
+<div id="cab" aria-hidden="true"><span class="num">#</span><span>Jugador</span><span class="num" title="Torneos jugados">Tor.</span><span class="num">Rango</span><span class="num">Rating</span></div>
+<ul id="lista"></ul>
+</section>
+<section class="panel" id="pTor">
+<h2>Torneos</h2>
+<div id="cabt" aria-hidden="true"><span>Torneo</span><span class="num">Jug.</span></div>
+<ul id="torneos"></ul>
+</section>
+<section class="panel" id="vistaTorneo" tabindex="-1" hidden></section>
+<div class="derecha" id="vistaJugadores">
+<section class="panel" id="perfiles" aria-label="Perfil" hidden></section>
+<section class="panel"><h2>Rating después de cada torneo</h2>
+<div id="leyenda"></div>
+<div class="marco" id="marco"></div>
+</section>
+<div class="derecha" id="fichas"></div>
+</div>
+</div>
+</div>
+<div id="pagina" hidden></div>
+</main>
+<div class="globo" id="nube" aria-hidden="true"></div>
+<script>
+"use strict";
+const D = /*DATOS*/null;
+// Datos del país (pais.json)
+const SITIO = D.sitio, PAIS = SITIO.pais, NOMBRE = SITIO.nombre, GENTE = SITIO.gentilicio, GENTE_M = GENTE[0].toUpperCase() + GENTE.slice(1), EQUIPOS = SITIO.equipos.nombre || SITIO.equipos.prefijo || "Liga por equipos";
+const exp = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const MAX = 4, $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const J = new Map(D.jugadores.map(j => [j.id, j]));
+for (const j of D.jugadores) for (const p of j.pasos) p.t = Date.parse(p.fecha);
+const plano = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const signo = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
+const dia = f => { const [a, m, d] = f.split("-"); return +d + " " + "ene feb mar abr may jun jul ago sep oct nov dic".split(" ")[m - 1] + " " + a; };
+const rango = r => { const n = Math.floor((r + 50) / 100); return n > 20 ? Math.min(n - 20, 9) + "d" : Math.min(21 - n, 30) + "k"; };
+const puesto = p => p.posicion ? `${p.posicion}.º de ${p.participantes}` : "\u2013";
+const deLiga = p => !!T.get(p.torneo_id)?.liga;
+const jugados = j => j.pasos.filter(p => !p.ajuste && !deLiga(p)).length;
+const deLigas = j => new Set(j.pasos.filter(deLiga).map(p => T.get(p.torneo_id).liga)).size;   // cuántas ligas jugó
+const elegidos = new Map();          // id -> número de color; el color no cambia al quitar a otro
+function el(tag, clase, texto) { const e = document.createElement(tag); if (clase) e.className = clase; if (texto != null) e.textContent = texto; return e; }
+function celda(hijo) { const c = el("td"); c.append(hijo); return c; }
+const color = id => `var(--s${elegidos.get(id)})`;
+function clave(color) { const c = el("span", "clave"); c.style.background = color; return c; }
+
+function alternar(id) {
+  if (torneo) { torneo = null; if (elegidos.has(id)) { dibujar(); return; } }
+  if (elegidos.has(id)) elegidos.delete(id);
+  else if (elegidos.size >= MAX) { $("aviso").textContent = "Ya hay 4 jugadores: quita uno para agregar otro."; return; }
+  else { const usados = new Set(elegidos.values()); let c = 1; while (usados.has(c)) c++; elegidos.set(id, c); }
+  $("aviso").textContent = "Elige hasta 4 jugadores para compararlos.";
+  dibujar();
+}
+const regiones = (() => { try { return new Intl.DisplayNames(["es"], {type: "region"}); } catch { return null; } })();
+const PAISES_ANTIGUOS = {SU: "Unión Soviética", YU: "Yugoslavia", CS: "Checoslovaquia", DD: "Alemania Oriental"};
+const nombrePais = c => { if (c === PAIS) return NOMBRE; if (c === "XX") return "País desconocido"; if (PAISES_ANTIGUOS[c]) return PAISES_ANTIGUOS[c]; try { return regiones?.of(c) || c; } catch { return c; } };
+// En las descargas, la sigla del país va después del nombre de cada extranjero: "Kim (KR)"
+const nombreConPais = f => { const c = f.pais || PAIS; return c === PAIS ? f.nombre : `${f.nombre.replace(` (${c})`, "").replace(` (${nombrePais(c)})`, "")} (${siglaPais(c)})`; };
+const siglaPais = c => c === "XX" ? "?" : c;
+function conPais(nombre, pais) { const e = el("span", "", nombre); if (pais !== PAIS) { const p = el("span", "pais", siglaPais(pais)); p.title = nombrePais(pais); e.append(" ", p); } return e; }
+// Activo: jugó (no basta un ajuste) desde la fecha límite
+const filtros = {nacionales: true, activos: true};
+const ultimaFecha = j => j.pasos.filter(p => !p.ajuste).at(-1).fecha;
+const visible = j => (!filtros.nacionales || j.pais === PAIS) && (!filtros.activos || ultimaFecha(j) >= D.activosDesde);
+function elegirPrimero() { const j = D.jugadores.find(visible); if (j) elegidos.set(j.id, 1); }
+const palabras = texto => plano(texto).split(/\s+/).filter(Boolean);
+function contiene(j, q) { const donde = plano(j.nombre + " " + j.club + " " + nombrePais(j.pais)); return q.every(p => donde.includes(p)); }
+function lista() {
+  const q = palabras($("buscar").value), ul = $("lista");
+  let ocultos = 0, pos = 0;                          // con el filtro, se numera solo a los visibles
+  ul.replaceChildren();
+  for (const j of D.jugadores) {
+    const coincide = contiene(j, q);
+    if (!visible(j)) { if (coincide) ocultos++; continue; }
+    pos++;
+    if (!coincide) continue;
+    const b = el("button"), u = j.pasos.at(-1), li = el("li");
+    b.type = "button"; b.dataset.id = j.id; b.setAttribute("aria-pressed", elegidos.has(j.id));
+    b.append(el("span", "n num", pos), conPais(j.nombre, j.pais), el("span", "num n", jugados(j)), el("span", "num", u.rango), el("span", "num", u.despues));
+    b.onclick = () => { alternar(j.id); ul.querySelector(`[data-id="${CSS.escape(j.id)}"]`)?.focus(); };
+    li.append(b); ul.append(li);
+  }
+  if (!ul.children.length) ul.append(el("li", "n", ocultos ? `Sin resultados con estas casillas. Desmárcalas para ver ${ocultos} más.` : "Sin resultados."));
+}
+function perfiles() {
+  const caja = $("perfiles"), con = [...elegidos.keys()].map(id => J.get(id)).filter(j => j.foto || j.club || j.descripcion);
+  caja.hidden = !con.length; caja.className = "panel" + (elegidos.size > 1 ? " varios" : "");
+  caja.replaceChildren(...con.map(j => {
+    const p = el("div", "perfil"), t = el("div"), h = el("h2");
+    if (j.foto) { const f = el("img"); f.src = j.foto; f.alt = "Foto de " + j.nombre; f.onerror = () => f.remove(); p.append(f); }
+    h.append(conPais(j.nombre, j.pais)); t.append(h);
+    if (j.club) t.append(el("p", "club", j.club));
+    if (j.descripcion && elegidos.size === 1) t.append(el("p", "", j.descripcion));
+    p.append(t); return p;
+  }));
+}
+function fichas() {
+  $("fichas").replaceChildren(...[...elegidos.keys()].map(id => {
+    const j = J.get(id), s = el("section", "panel ficha"), h = el("h2"), a = j.pasos[0], z = j.pasos.at(-1);
+    const m = j.pasos.reduce((x, p) => p.despues > x.despues ? p : x);
+    const cp = j.pasos.filter(p => p.posicion), mp = cp.length && cp.reduce((x, p) => p.posicion < x.posicion || (p.posicion === x.posicion && p.participantes > x.participantes) ? p : x);
+    const g = j.pasos.reduce((x, p) => x + p.victorias, 0), n = j.pasos.reduce((x, p) => x + p.partidas, 0);
+    h.append(clave(color(id)), conPais(j.nombre, j.pais), ir(rutaJugador(id), "Ver página del jugador"));
+    s.append(h, el("p", "", `${cuenta(jugados(j), "torneo", "torneos")}${deLigas(j) ? ` y ${cuenta(deLigas(j), "liga", "ligas")}` : ""}${mp ? `; mejor posición: ${puesto(mp)} (${mp.torneo})` : ""}. Empezó en ${a.antes} (${j.rangoInicial}), hoy ${z.despues} (${z.rango}): ${signo(z.despues - a.antes)}. Mejor rating: ${m.despues}. Ganó ${g} de ${n} partidas.`));
+    const r = el("div", "rodar"), t = el("table"), th = el("tr");
+    [["Fecha"], ["Torneo"], ["Posición"], ["Ganadas", 1], ["Antes", 1], ["Después", 1], ["Variación", 1], ["Rango"], ["Nota"]].forEach(([x, d]) => th.append(el("th", d ? "num" : "", x)));
+    t.append(th);
+    for (const p of [...j.pasos].reverse()) {
+      const f = el("tr");
+      f.append(el("td", "", dia(p.fecha)), p.ajuste ? el("td", "", p.torneo) : celda(enlace(p.torneo, () => verTorneo(p.torneo_id), "Ver resultados del torneo")), el("td", "", puesto(p)), el("td", "num", p.ajuste ? "\u2013" : `${p.victorias} de ${p.partidas}`), el("td", "num", p.antes),
+        el("td", "num", p.despues), el("td", "num", signo(p.despues - p.antes)), el("td", "", p.rango), el("td", "", p.nota));
+      t.append(f);
+    }
+    r.append(t); s.append(r); return s;
+  }));
+}
+let torneo = null;                    // ID del torneo en pantalla; null = vista de jugadores
+const T = new Map(D.torneos.map(t => [t.id, t])), soloTorneos = D.torneos.filter(t => !t.liga);
+function enlace(texto, accion, titulo) { const b = el("button", "enlace", texto); b.type = "button"; if (titulo) b.title = titulo; b.onclick = accion; return b; }
+function verTorneo(id) { torneo = id; dibujar(); const v = $("vistaTorneo"); v.focus({preventScroll: true}); if (v.getBoundingClientRect().top < 0 || innerWidth <= 820) v.scrollIntoView(); }
+function verJugador(id) { elegidos.clear(); elegidos.set(id, 1); torneo = null; dibujar(); $("vistaJugadores").scrollIntoView({block: "nearest"}); }
+function listaTorneos() {
+  $("torneos").replaceChildren(...soloTorneos.map(t => {
+    const li = el("li"), b = el("button"); b.type = "button"; b.dataset.id = t.id; b.setAttribute("aria-pressed", t.id === torneo);
+    const nom = el("span", "", t.nombre); nom.append(el("span", "n", dia(t.fecha)));
+    b.append(nom, el("span", "num n", t.filas.length));
+    b.onclick = () => verTorneo(t.id); li.append(b); return li;
+  }));
+}
+function tablaTorneo() {
+  const v = $("vistaTorneo"), t = T.get(torneo); v.hidden = !t; $("vistaJugadores").hidden = !!t; if (!t) return;
+  const volver = enlace("\u2190 Volver al progreso de jugadores", () => { torneo = null; dibujar(); }); volver.classList.add("volver");
+  const partidas = t.filas.reduce((x, f) => x + f.juegos.length, 0) / 2;
+  const cabecera = el("div", "entre"); cabecera.append(volver, ir(rutaTorneo(t.id), "Ver página del torneo"));
+  v.replaceChildren(cabecera, el("h2", "", t.nombre), el("p", "sub", `${dia(t.fecha)}. ${t.filas.length} jugadores, ${partidas} partidas.`),
+    ...posiciones(t, f => enlace(f.nombre, () => verJugador(f.id), "Ver su progreso")));
+}
+const decimal = x => x == null ? "\u2013" : x % 1 ? (Math.floor(x) || "") + "\u00bd" : String(x);   // 2.5 -> 2½
+// Partidas de una fila: las de la tabla oficial (con byes y rondas no jugadas) o las del rating
+// Una partida o ronda: [rival, puntos, hándicap] (rating) o [rival, puntos, "!"] (tabla oficial).
+// rival 0: sin partida (bye o no jugó); -1: comodín sin registro (NN); puntos null: sin resultado
+const textoRonda = ([n, g, x]) => !n ? (g ? "bye" : "\u2014") : (n < 0 ? "NN" : n) + (g == null ? "?" : g === 1 ? "+" : g ? "=" : "\u2212") + (x === "!" ? "!" : "");
+function chipPartida(t, p) {
+  const [n, g, x] = p, s = el("span", g === 1 ? "juego g" : "juego", textoRonda(p)), rival = n < 0 ? "un jugador sin registro (comodín)" : n ? t.filas[n - 1]?.nombre : "";
+  s.title = !n ? (g ? "Bye: ronda libre. El torneo la cuenta como " + (g === 1 ? "victoria" : "medio punto") + ", pero no cuenta para el rating." : "No jugó esta ronda.")
+    : g == null ? `Partida contra ${rival} sin resultado registrado.`
+    : (g === 1 ? "Ganó a " : g ? "Empató con " : "Perdió con ") + rival + (x === "!" ? ", por no presentación (no cuenta para el rating)" : n < 0 ? " (no cuenta para el rating)" : "") + (typeof x === "number" && x ? `, hándicap ${x}` : "");
+  return s;
+}
+const conRondas = t => t.filas.some(f => f.oficial?.rondas?.length);   // la tabla oficial trae las rondas
+// Explica solo los símbolos especiales que aparecen en el torneo
+function notaSimbolos(t) {
+  const rs = conRondas(t) ? t.filas.flatMap(f => f.oficial?.rondas || []) : [], x = [];
+  if (rs.some(r => !r[0] && r[1])) x.push("\u00abbye\u00bb es una ronda libre, que el torneo cuenta como victoria pero no cuenta para el rating");
+  if (rs.some(r => !r[0] && !r[1])) x.push("\u00ab\u2014\u00bb es una ronda que no jugó");
+  if (rs.some(r => r[2] === "!")) x.push("\u00ab!\u00bb marca una victoria o derrota por no presentación, que no cuenta para el rating");
+  if (rs.some(r => r[0] < 0)) x.push("\u00abNN\u00bb es un rival sin registro (comodín), y esa partida no cuenta para el rating");
+  if (rs.some(r => r[0] && r[1] == null)) x.push("\u00ab?\u00bb es una partida sin resultado registrado");
+  return x.length ? " En las rondas, " + x.join("; ") + "." : "";
+}
+function chipsPartidas(t, f) {
+  const td = el("td");
+  for (const p of conRondas(t) ? f.oficial?.rondas || [] : f.juegos) td.append(chipPartida(t, p));
+  return td;
+}
+// Columnas de puntaje: las oficiales del torneo si están cargadas; si no, SOS y SOSOS calculados
+const sinPartidas = t => t.filas.every(f => !f.juegos.length);     // solo se conserva la tabla o la lista de jugadores
+function columnasPuntaje(t) {
+  const oficial = t.filas.some(f => f.oficial), mms = oficial && t.filas.some(f => f.oficial?.mms != null), conSos = !oficial && t.filas.some(f => f.sos != null);
+  if (!oficial && sinPartidas(t)) return {cab: [], celdas: () => [], nota: "", oficial};
+  const des = [["sos", "SOS"], ["sosos", "SOSOS"]].filter(([k]) => t.filas.some(f => f.oficial?.[k] != null));   // tablas antiguas: a veces faltan
+  const cab = oficial ? [["Victorias", 1], ...(mms ? [["MMS", 1]] : []), ...des.map(x => [x[1], 1])] : [["Ganadas", 1], ...(conSos ? [["SOS", 1], ["SOSOS", 1]] : [])];
+  const celdas = f => oficial ? [el("td", "num", decimal(f.oficial?.puntos)), ...(mms ? [el("td", "num", decimal(f.oficial?.mms))] : []), ...des.map(([k]) => el("td", "num", decimal(f.oficial?.[k])))]
+    : [el("td", "num", `${f.ganadas} de ${f.juegos.length}`), ...(conSos ? [el("td", "num", decimal(f.sos)), el("td", "num", decimal(f.sosos))] : [])];
+  const nota = oficial ? " Victorias, " + (mms ? "MMS (puntaje McMahon, que parte según el rango y ordena las posiciones), " : "") + (des.length ? des.map(x => x[1]).join(" y ") + " son los oficiales del torneo." : "según la tabla oficial.") + notaSimbolos(t)
+    : conSos ? notaSos : "";
+  return {cab, celdas, nota, oficial};
+}
+const notaSos = " SOS: suma de las victorias de los rivales; SOSOS: suma de los SOS de los rivales. Se calculan con estas partidas, así que pueden diferir de los del torneo si hubo byes o sistema McMahon.";
+// Tabla de posiciones. En la página del torneo (porRonda): una columna por ronda y sin datos de rating,
+// igual que el PDF; en Comparar, con las partidas juntas y la variación de rating
+function posiciones(t, nombre, porRonda = false) {
+  const oficial = t.filas.some(f => f.pos), tabla = el("table"), cab = el("tr"), r = el("div", "rodar"), pt = columnasPuntaje(t);
+  const porR = conRondas(t), partidas = f => porR ? f.oficial?.rondas || [] : f.juegos, n = porRonda ? Math.max(0, ...t.filas.map(f => partidas(f).length)) : 0;
+  const rondas = Array.from({length: n}, (_, k) => [(porR ? "R" : "P") + (k + 1), 0, "centro"]);
+  [["N.º", 1], ["Posición"], ["Jugador"], ["Rango"], ...pt.cab, ...(porRonda ? rondas : [["Partidas"], ["Antes", 1], ["Después", 1], ["Variación", 1]])]
+    .forEach(([x, d, c]) => cab.append(el("th", [d ? "num" : "", c || ""].join(" ").trim(), x)));
+  tabla.append(cab);
+  t.filas.forEach((f, i) => {
+    const tr = el("tr"), nom = el("td");
+    nom.append(J.has(f.id) ? nombre(f) : f.nombre);
+    if (f.pais !== PAIS) { const p = el("span", "pais", siglaPais(f.pais)); p.title = nombrePais(f.pais); nom.append(" ", p); }
+    tr.append(el("td", "num", i + 1), el("td", "", f.pos ? f.pos + ".º" : "\u2013"), nom, el("td", "", f.rango), ...pt.celdas(f));
+    if (porRonda) { const ps = partidas(f); for (let k = 0; k < n; k++) { const td = el("td", "centro"); if (ps[k]) td.append(chipPartida(t, ps[k])); tr.append(td); } }
+    else tr.append(chipsPartidas(t, f), el("td", "num", f.antes ?? "\u2013"), el("td", "num", f.despues ?? "\u2013"), el("td", "num", f.antes == null ? "\u2013" : signo(f.despues - f.antes)));
+    tabla.append(tr);
+  });
+  r.append(tabla);
+  const donde = porRonda ? (porR ? "En cada ronda (R1, R2…)" : "En P1, P2… (partidas en el orden registrado; no se guardó la ronda de cada una)") : "En Partidas";
+  if (sinPartidas(t)) return [r, el("p", "nota", "No se conserva el resultado de cada partida." + (t.filas.some(f => f.rango) ? " Rango es el declarado en el torneo." : "") + pt.nota)];
+  return [r, el("p", "nota", donde + ", cada número es el N.º del rival: + ganó, \u2212 perdió, = empató." + (porR ? "" : " Solo figuran las partidas que cuentan para el rating, no los byes ni las ausencias.") + " Rango es el declarado en el torneo."
+    + pt.nota
+    + (oficial ? "" : " Este torneo no tiene posiciones cargadas: se ordena por partidas ganadas."))];
+}
+// Gráfico de rating dentro de "marco"; devuelve la función que lo dibuja
+function crearGrafico(marco, color) {
+let esc = null, cursor = -1, ids = [];
+const svg = document.createElementNS(NS, "svg"), g = el("div", "globo");
+svg.setAttribute("role", "img"); svg.setAttribute("tabindex", "0"); svg.setAttribute("aria-label", "Evolución del rating. Los mismos datos están en las tablas siguientes.");
+marco.replaceChildren(svg, g);
+function sv(tag, attrs, texto) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (texto != null) e.textContent = texto; svg.append(e); return e; }
+function dibujarGrafico(nuevos = ids) {
+  ids = nuevos; svg.replaceChildren(); ocultar();
+  const W = svg.clientWidth || 700, H = 400;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  if (!ids.length) { sv("text", {x: W / 2, y: H / 2, "text-anchor": "middle"}, "Elige un jugador de la lista para ver su progreso."); esc = null; return; }
+  const pts = ids.flatMap(i => J.get(i).pasos), vs = pts.map(p => p.despues);
+  let t0 = Math.min(...pts.map(p => p.t)), t1 = Math.max(...pts.map(p => p.t));
+  const D1 = 864e5; if (t1 - t0 < 60 * D1) { const m = (t0 + t1) / 2; t0 = m - 30 * D1; t1 = m + 30 * D1; }
+  let lo = Math.min(...vs), hi = Math.max(...vs); const aire = Math.max((hi - lo) * .12, 25); lo -= aire; hi += aire;
+  const paso = [20, 50, 100, 200, 500, 1000].find(s => (hi - lo) / s <= 7) || 1000;
+  const L = 78, R = W > 560 ? 150 : 20, T = 14, B = 30;
+  const x = t => L + 8 + (t - t0) / (t1 - t0) * (W - L - R - 16), y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  for (let v = Math.ceil(lo / paso) * paso; v <= hi; v += paso) {
+    sv("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--linea)"});
+    sv("text", {x: L - 8, y: y(v) + 4, "text-anchor": "end"}, `${v} (${rango(v)})`);
+  }
+  // Eje de fechas: meses o años, según el tramo
+  const meses = (t1 - t0) / (30.4 * D1), cada = [1, 2, 3, 6, 12, 24, 60].find(c => meses / c <= Math.max(2, (W - L - R) / 90)) || 120;
+  const ini = new Date(t0); let ym = Math.ceil((ini.getUTCFullYear() * 12 + ini.getUTCMonth()) / cada) * cada;
+  for (; ; ym += cada) {
+    const a = Math.floor(ym / 12), m = ym % 12, t = Date.UTC(a, m, 1);
+    if (t > t1) break; if (t < t0) continue;
+    sv("text", {x: x(t), y: H - 8, "text-anchor": "middle"}, cada >= 12 ? a : dia(`${a}-${m + 1}-1`).slice(2));
+  }
+  const guia = sv("line", {y1: T, y2: H - B, stroke: "var(--tinta2)", visibility: "hidden"});
+  const fines = [];
+  for (const id of ids) {
+    const ps = J.get(id).pasos;
+    sv("polyline", {points: ps.map(p => x(p.t) + "," + y(p.despues)).join(" "), fill: "none", stroke: color(id), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"});
+    for (const p of ps) sv("circle", {cx: x(p.t), cy: y(p.despues), r: 4.5, fill: color(id), stroke: "var(--sup)", "stroke-width": 2});
+    const u = ps.at(-1); fines.push({id, x: x(u.t), y: y(u.despues)});
+  }
+  // Nombre al final de la línea solo si hay espacio libre; si no, basta la leyenda
+  if (R > 100) for (const f of fines) {
+    const tapa = fines.some(g => g !== f && Math.abs(g.y - f.y) < 17), cruza = pts.some(p => x(p.t) > f.x + 2 && Math.abs(y(p.despues) - f.y) < 40);
+    const n = J.get(f.id).nombre;
+    if (!tapa && !cruza && f.x > W - R - 40) sv("text", {x: f.x + 11, y: f.y + 4, class: "fin"}, n.length > 20 ? n.slice(0, 19) + "…" : n);
+  }
+  esc = {x, W, guia, fechas: [...new Set(pts.map(p => p.t))].sort((a, b) => a - b)};
+}
+function ocultar() { g.style.visibility = "hidden"; if (esc) esc.guia.setAttribute("visibility", "hidden"); cursor = -1; }
+function mostrar(k) {
+  cursor = k; const t = esc.fechas[k], px = esc.x(t); g.replaceChildren();
+  const jug = ids.map(id => ({id, p: J.get(id).pasos.filter(p => p.t <= t).at(-1)}));
+  const ref = jug.find(o => o.p && o.p.t === t).p;
+  g.append(el("div", "t", `${dia(ref.fecha)} · ${ref.torneo}`));
+  for (const {id, p} of jug.filter(o => o.p).sort((a, b) => b.p.despues - a.p.despues)) {
+    const f = el("div"); f.append(clave(color(id)), el("strong", "", `${p.despues} (${p.rango})`),
+      ` ${J.get(id).nombre}, ` + (p.t === t ? signo(p.despues - p.antes) + (p.posicion ? `, ${p.posicion}.º` : "") + (p.nota ? ` (${p.nota})` : "") : "no jugó"));
+    g.append(f);
+  }
+  esc.guia.setAttribute("x1", px); esc.guia.setAttribute("x2", px); esc.guia.setAttribute("visibility", "visible");
+  const a = g.offsetWidth; g.style.left = Math.max(0, px + 14 + a > esc.W ? px - a - 14 : px + 14) + "px"; g.style.top = "8px"; g.style.visibility = "visible";
+}
+svg.addEventListener("pointermove", e => {
+  if (!esc) return; const px = e.clientX - svg.getBoundingClientRect().left;
+  let k = 0; esc.fechas.forEach((t, i) => { if (Math.abs(esc.x(t) - px) < Math.abs(esc.x(esc.fechas[k]) - px)) k = i; }); mostrar(k);
+});
+svg.addEventListener("pointerleave", ocultar);
+svg.addEventListener("blur", ocultar);
+svg.addEventListener("keydown", e => {
+  if (!esc || !["ArrowLeft", "ArrowRight"].includes(e.key)) return; e.preventDefault();
+  const n = esc.fechas.length; mostrar(cursor < 0 ? n - 1 : Math.min(n - 1, Math.max(0, cursor + (e.key === "ArrowRight" ? 1 : -1))));
+});
+return dibujarGrafico;
+}
+function leyenda() {
+  $("leyenda").replaceChildren(...[...elegidos.keys()].map(id => {
+    const b = el("button"), n = J.get(id).nombre; b.type = "button"; b.title = "Quitar"; b.setAttribute("aria-label", "Quitar a " + n);
+    b.append(clave(color(id)), n + "  ×"); b.onclick = () => alternar(id); return b;
+  }));
+}
+function dibujar() { lista(); listaTorneos(); tablaTorneo(); if (torneo) return; perfiles(); leyenda(); grafico([...elegidos.keys()]); fichas(); }
+const grafico = crearGrafico($("marco"), color);
+$("buscar").addEventListener("input", lista);
+
+// --- Páginas de jugadores y torneos ------------------------------------------
+const rutaTorneo = id => "#/torneo/" + encodeURIComponent(id), rutas = new Map(), porRuta = new Map();
+for (const j of [...D.jugadores].sort((a, b) => a.nombre < b.nombre ? -1 : 1)) {
+  const base = plano(j.nombre).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "jugador"; let r = base, n = 2;
+  while (porRuta.has(r)) r = base + "-" + n++;
+  porRuta.set(r, j); rutas.set(j.id, "#/jugador/" + r);
+}
+const rutaJugador = id => rutas.get(id);
+function ir(ruta, texto) { const a = el("a", "enlace", texto); a.href = ruta; return a; }
+const cuenta = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+const porciento = (g, n) => n ? Math.round(100 * g / n) + " %" : "\u2013";
+const suma = (xs, f) => xs.reduce((t, x) => t + f(x), 0);
+function panel(titulo, ...hijos) { const s = el("section", "panel"); if (titulo) s.append(el("h2", "", titulo)); s.append(...hijos); return s; }
+function caja(clase, ...hijos) { const d = el("div", clase); d.append(...hijos); return d; }
+function datos(lista) {
+  const dl = el("dl", "datos");
+  for (const [nombre, valor, detalle] of lista) { const d = el("div"), dd = el("dd", "", valor); if (detalle) dd.append(typeof detalle === "string" ? el("small", "", detalle) : caja("", detalle)); d.append(el("dt", "", nombre), dd); dl.append(d); }
+  return dl;
+}
+function tabla(columnas, filas) {           // columnas: [título, es número, clase]
+  const t = el("table"), c = el("tr"), clase = k => [columnas[k][1] ? "num" : "", columnas[k][2] || ""].join(" ").trim();
+  columnas.forEach(([x], k) => c.append(el("th", clase(k), x))); t.append(c);
+  for (const f of filas) { const tr = el("tr"); f.forEach((x, k) => { const td = el("td", clase(k)); td.append(x); tr.append(td); }); t.append(tr); }
+  return caja("rodar", t);
+}
+// Globo que sigue al elemento apuntado o enfocado
+function conGlobo(e, titulo, texto) {
+  const nube = $("nube"), ver = () => {
+    nube.replaceChildren(el("strong", "", titulo), el("div", "t", texto)); const c = e.getBoundingClientRect();
+    nube.style.left = Math.max(6, Math.min(innerWidth - nube.offsetWidth - 6, c.left + c.width / 2 - nube.offsetWidth / 2)) + "px";
+    nube.style.top = Math.max(6, c.top - 4) + "px"; nube.style.visibility = "visible";
+  }, nada = () => { nube.style.visibility = "hidden"; };
+  e.addEventListener("pointerenter", ver); e.addEventListener("focus", ver); e.addEventListener("pointerleave", nada); e.addEventListener("blur", nada);
+  return e;
+}
+function columnas(items) {                  // {valor, pie, titulo, texto, ruta, accion, elegida}
+  const tope = Math.max(1, ...items.map(i => i.valor)), zona = el("div", "columnas"), pies = el("div", "pies");
+  if (items.some(i => i.elegida)) zona.classList.add("filtrada");
+  for (const i of items) {
+    const c = el(i.ruta ? "a" : i.accion ? "button" : "div"), barra = el("i"); if (i.ruta) { c.href = i.ruta; c.setAttribute("aria-label", `${i.titulo}: ${i.texto}`); }
+    if (i.accion) { c.type = "button"; c.onclick = i.accion; c.setAttribute("aria-label", `${i.titulo}: ${i.texto}`); c.setAttribute("aria-pressed", i.elegida ? "true" : "false"); if (i.elegida) c.classList.add("sel"); }
+    barra.style.height = `calc((100% - 20px) * ${i.valor / tope})`;
+    if (items.length <= 50) c.append(el("span", "v", i.valor || "")); c.append(barra); zona.append(conGlobo(c, i.titulo, i.texto)); pies.append(el("span", "", i.pie));
+  }
+  return [zona, pies];
+}
+function balance(filas) {                   // {nombre, g, n}: ganadas y no ganadas, a la misma escala
+  const d = el("div", "balance"), tope = Math.max(1, ...filas.map(f => f.n));
+  for (const f of filas) {
+    const b = el("div", "b"), a = el("i"), x = el("i", "x"); a.style.width = 100 * f.g / tope + "%"; x.style.width = 100 * (f.n - f.g) / tope + "%";
+    if (f.g) b.append(a); if (f.n > f.g) b.append(x);
+    d.append(el("span", "", f.nombre), b, el("span", "num", f.n ? `${f.g} de ${f.n} (${porciento(f.g, f.n)})` : "sin partidas"));
+  }
+  return d;
+}
+// Partidas de cada jugador, de la más reciente a la más antigua
+const partidasDe = new Map();
+for (const t of D.torneos) for (const f of t.filas) for (const [n, g, h] of f.juegos) {
+  if (!partidasDe.has(f.id)) partidasDe.set(f.id, []);
+  partidasDe.get(f.id).push({t, yo: f, rival: t.filas[n - 1], g, h});
+}
+const resultado = g => g === 1 ? "Ganó" : g ? "Empató" : "Perdió";
+const persona = f => { const s = el("span"); s.append(J.has(f.id) ? ir(rutaJugador(f.id), f.nombre) : f.nombre); if (f.pais !== PAIS) { const p = el("span", "pais", siglaPais(f.pais)); p.title = nombrePais(f.pais); s.append(" ", p); } return s; };
+const fuerza = f => f.entrada == null ? f.rango : `${rango(f.entrada)}, ${f.entrada}`;
+
+function casillas(alCambiar) {
+  return ["nacionales", "activos"].map(id => {
+    const l = el("label"), c = el("input"); c.type = "checkbox"; c.dataset.filtro = id; c.checked = filtros[id]; c.autocomplete = "off";
+    c.onchange = () => { filtrar(id, c.checked); alCambiar(); }; l.append(c, id === "nacionales" ? GENTE_M : `Activos (${D.mesesActivo} meses)`); return l;
+  });
+}
+const resumen = new Map();
+function cifras(j) {
+  if (!resumen.has(j.id)) resumen.set(j.id, {g: suma(j.pasos, p => p.victorias), n: suma(j.pasos, p => p.partidas), mejor: Math.max(...j.pasos.map(p => p.despues)), torneos: jugados(j), ligas: deLigas(j), ultima: ultimaFecha(j), rating: j.pasos.at(-1).despues});
+  return resumen.get(j.id);
+}
+
+const vistaJ = {texto: "", orden: "rating", baja: true, nivel: null};    // nivel: rango elegido en la gráfica (null = todos)
+const nivelDe = j => Math.max(-9, Math.floor((cifras(j).rating + 50) / 100));
+function paginaJugadores(pag) {
+  const buscar = el("input"), cuerpo = el("div"), grafica = el("div"), aviso = el("span", "nota"); aviso.style.margin = 0; aviso.setAttribute("role", "status");
+  buscar.type = "search"; buscar.placeholder = "Buscar por nombre, club o país"; buscar.setAttribute("aria-label", "Buscar jugador"); buscar.value = vistaJ.texto; buscar.autocomplete = "off";
+  buscar.oninput = () => { vistaJ.texto = buscar.value; filas(); };
+  const cols = [["#", 1], ["Jugador", 0, "nombre"], ["Club", 0, "club", "opc"], ["Rango", 0, "rating"], ["Rating", 1, "rating"], ["Torneos", 1, "torneos", "opc"], ["Ligas", 1, "ligas", "opc"], ["Partidas", 1, "n", "opc"], ["Ganadas", 1, "pct", "opc"], ["Mejor rating", 1, "mejor", "opc"], ["Último torneo", 0, "ultima", "opc"]];
+  const valor = (j, k) => k === "nombre" || k === "club" ? plano(j[k]) : k === "pct" ? cifras(j).g / (cifras(j).n || 1) : cifras(j)[k];
+  function filas() {
+    const todos = D.jugadores.filter(visible), puestoEn = new Map(todos.map((j, i) => [j.id, i + 1])), q = palabras(vistaJ.texto), s = vistaJ.baja ? -1 : 1;
+    const ver = todos.filter(j => contiene(j, q) && (vistaJ.nivel === null || nivelDe(j) === vistaJ.nivel)).sort((a, b) => {
+      const x = valor(a, vistaJ.orden), y = valor(b, vistaJ.orden);
+      if (vistaJ.orden === "club" && !x !== !y) return x ? -1 : 1;         // sin club, al final
+      return x < y ? -s : x > y ? s : vistaJ.orden === "rating" ? 0 : cifras(b).n - cifras(a).n;
+    });
+    const t = el("table"), cab = el("tr"); t.append(cab);
+    for (const [x, d, k, c] of cols) {
+      const th = el("th", [d ? "num" : "", c || ""].join(" ").trim());
+      if (!k || x === "Rango") th.textContent = x;
+      else {
+        const activo = vistaJ.orden === k, b = el("button", "", x + (activo ? vistaJ.baja ? " ↓" : " ↑" : "")); b.type = "button"; if (activo) th.setAttribute("aria-sort", vistaJ.baja ? "descending" : "ascending");
+        b.onclick = () => { if (activo) vistaJ.baja = !vistaJ.baja; else { vistaJ.orden = k; vistaJ.baja = k !== "nombre" && k !== "club"; } filas(); [...cuerpo.querySelectorAll("th button")].find(e => e.textContent.startsWith(x)).focus(); };
+        th.append(b);
+      }
+      cab.append(th);
+    }
+    for (const j of ver) {
+      const c = cifras(j), tr = el("tr", "elegible"), nom = el("td"); nom.append(persona({id: j.id, nombre: j.nombre, pais: j.pais}));
+      tr.append(el("td", "num", puestoEn.get(j.id)), nom, el("td", "opc", j.club || "\u2013"), el("td", "", rango(c.rating)), el("td", "num", c.rating), el("td", "num opc", c.torneos), el("td", "num opc", c.ligas || "\u2013"), el("td", "num opc", c.n), el("td", "num opc", porciento(c.g, c.n)), el("td", "num opc", c.mejor), el("td", "opc", dia(c.ultima)));
+      t.append(tr);
+    }
+    const fuera = D.jugadores.filter(j => !visible(j) && contiene(j, q) && (vistaJ.nivel === null || nivelDe(j) === vistaJ.nivel)).length;
+    aviso.replaceChildren(cuenta(ver.length, "jugador", "jugadores") + (vistaJ.nivel !== null ? ` de ${rango(vistaJ.nivel * 100)}` : "") + (fuera ? `; ${fuera} más sin estas casillas` : ""));
+    if (vistaJ.nivel !== null) aviso.append(" \u00b7 ", enlace("Ver todos los rangos", () => elegirNivel(null, null)));
+    cuerpo.replaceChildren(ver.length ? caja("rodar", t) : el("p", "nota", "Sin resultados."));
+  }
+  function niveles() {
+    const ns = D.jugadores.filter(visible).map(nivelDe); if (!ns.length) { grafica.replaceChildren(); return; }
+    const a = Math.min(...ns), b = Math.max(...ns), items = [];
+    for (let n = a; n <= b; n++) { const v = ns.filter(x => x === n).length, nombre = rango(n * 100); items.push({valor: v, pie: (b - n) % (innerWidth < 700 ? 5 : b - a > 20 ? 2 : 1) ? "" : nombre, titulo: nombre, texto: cuenta(v, "jugador", "jugadores") + (vistaJ.nivel === n ? ". Pulsa para ver todos." : v ? ". Pulsa para ver solo estos." : ""), elegida: vistaJ.nivel === n, accion: v ? () => elegirNivel(vistaJ.nivel === n ? null : n, n) : null}); }
+    grafica.replaceChildren(panel("Cuántos jugadores hay en cada rango", ...columnas(items), el("p", "nota", "Pulsa una barra para ver solo los jugadores de ese rango.")));
+    if (enfocar !== null) { grafica.querySelectorAll(".columnas > *")[enfocar - a]?.focus(); enfocar = null; }
+  }
+  let enfocar = null;                        // tras redibujar, devuelve el foco a la barra pulsada
+  function elegirNivel(n, desde = n) { vistaJ.nivel = n; enfocar = desde; todo(); }
+  const todo = () => { if (vistaJ.nivel !== null && !D.jugadores.some(j => visible(j) && nivelDe(j) === vistaJ.nivel)) vistaJ.nivel = null; filas(); niveles(); };
+  pag.append(caja("", titulo("Jugadores"), el("p", "sub", "Pulsa un nombre para ver su página.")), grafica,
+    panel("", caja("controles", buscar, ...casillas(todo), aviso), cuerpo));
+  todo(); alRedimensionar = niveles;
+}
+
+function paginaJugador(pag, j) {
+  const c = cifras(j), juegos = partidasDe.get(j.id) || [], z = j.pasos.at(-1), texto = el("div"), perfil = el("div", "perfil");
+  if (j.foto) { const f = el("img"); f.src = j.foto; f.alt = "Foto de " + j.nombre; f.onerror = () => f.remove(); perfil.append(f); }
+  const h = titulo(""); h.append(conPais(j.nombre, j.pais)); texto.append(h);
+  if (j.club) texto.append(el("p", "club", j.club)); if (j.descripcion) texto.append(el("p", "", j.descripcion)); perfil.append(texto);
+  // Nivel actual y distancia a los rangos vecinos
+  const n = Math.floor((c.rating + 50) / 100), piso = n * 100 - 50, nivel = el("div", "nivel"), pista = el("div", "pista"), lleno = el("i");
+  nivel.append(el("b", "", rango(c.rating)), el("span", "r", `${c.rating} puntos`));
+  if (n > -9 && n < 29) { lleno.style.width = c.rating - piso + "%"; pista.append(lleno);
+    nivel.append(pista, el("p", "", `Sube a ${rango(piso + 100)} con ${piso + 100} (${piso + 100 - c.rating === 1 ? "falta" : "faltan"} ${piso + 100 - c.rating}) y baja a ${rango(piso - 1)} con ${piso - 1}.`)); }
+  const iguales = D.jugadores.filter(k => k.pais === PAIS && ultimaFecha(k) >= D.activosDesde), lugar = iguales.indexOf(j) + 1;
+  if (lugar) nivel.append(el("p", "", `${lugar}.º de ${iguales.length} ${GENTE} activos.`));
+  else if (c.ultima < D.activosDesde) nivel.append(el("p", "", `Sin torneos desde el ${dia(c.ultima)}.`));
+  const comparar = enlace("Comparar con otros jugadores", () => { verJugador(j.id); navegar("#/comparar"); });
+  const cp = j.pasos.filter(p => p.posicion), mp = cp.length && cp.reduce((x, p) => p.posicion < x.posicion || (p.posicion === x.posicion && p.participantes > x.participantes) ? p : x);
+  const cima = j.pasos.find(p => p.despues === c.mejor), torneos = j.pasos.filter(p => !p.ajuste), porPartidas = torneos.filter(p => !/ascenso a/.test(p.nota)), alza = (porPartidas.length ? porPartidas : torneos.slice(0, 1)).reduce((x, p) => p.despues - p.antes > x.despues - x.antes ? p : x);
+  const empates = juegos.filter(p => p.g === .5).length, ganadas = juegos.filter(p => p.g === 1).length;
+  const cabeza = panel("", perfil, nivel); cabeza.classList.add("cabeza");
+  pag.append(caja("entre", ir("#/jugadores", "\u2190 Todos los jugadores"), comparar), cabeza,
+    panel("", datos([["Torneos", c.torneos, (c.ligas ? `y ${cuenta(c.ligas, "liga", "ligas")}, ` : "") + `desde el ${dia(torneos[0].fecha)}`], ["Partidas", c.n, `${ganadas} ganadas, ${c.n - ganadas - empates} perdidas` + (empates ? `, ${cuenta(empates, "empate", "empates")}` : "")], ["Ganadas", porciento(ganadas, c.n)],
+      ["Mejor rating", `${c.mejor} (${rango(c.mejor)})`, `${cima.torneo}, ${dia(cima.fecha)}`], ...(mp ? [["Mejor posición", puesto(mp), `${mp.torneo}, ${dia(mp.fecha)}`]] : []),
+      ["Desde que empezó", signo(z.despues - j.pasos[0].antes), `empezó en ${j.pasos[0].antes} (${j.rangoInicial})`], ...(alza.despues > alza.antes ? [["Mayor alza", signo(alza.despues - alza.antes), `${alza.torneo}, ${dia(alza.fecha)}`]] : [])])));
+  const marco = el("div", "marco"), dib = crearGrafico(marco, () => "var(--s1)"); pag.append(panel("Rating después de cada torneo", marco)); dib([j.id]); alRedimensionar = () => dib();
+  // Sin hándicap, porque con hándicap la diferencia de nivel queda compensada
+  const parejas = juegos.filter(p => !p.h && p.yo.entrada != null && p.rival.entrada != null), dif = p => p.rival.entrada - p.yo.entrada;
+  const grupo = (nombre, f) => { const x = parejas.filter(f); return {nombre, g: x.filter(p => p.g === 1).length, n: x.length}; };
+  const anos = [...new Set(juegos.map(p => p.t.fecha.slice(0, 4)))].map(a => { const x = juegos.filter(p => p.t.fecha.startsWith(a)); return {nombre: a, g: x.filter(p => p.g === 1).length, n: x.length}; });
+  const conH = juegos.length - parejas.length;
+  pag.append(caja("dos", panel("Partidas ganadas según el rival", balance([grupo("Más fuerte", p => dif(p) >= 100), grupo("Parejo", p => Math.abs(dif(p)) < 100), grupo("Más débil", p => dif(p) <= -100)]),
+      el("p", "nota", "Más fuerte o más débil: un rango (100 puntos) o más de diferencia al empezar el torneo." + (conH ? ` No ${conH === 1 ? "cuenta 1 partida" : `cuentan ${conH} partidas`} con hándicap.` : ""))),
+    panel("Partidas ganadas por año", balance(anos))));
+  const rivales = new Map();
+  for (const p of juegos) { const x = rivales.get(p.rival.id) || {f: p.rival, n: 0, g: 0, e: 0, ultimo: p.t}; x.n++; if (p.g === 1) x.g++; else if (p.g) x.e++; rivales.set(p.rival.id, x); }
+  const orden = [...rivales.values()].sort((a, b) => b.n - a.n || (a.ultimo.fecha < b.ultimo.fecha ? 1 : -1)), zona = el("div");
+  const verRivales = todos => {
+    zona.replaceChildren(tabla([["Rival"], ["Partidas", 1], ["Ganó", 1], ["Perdió", 1], ["Última vez", 0, "opc"]], (todos ? orden : orden.slice(0, 10)).map(x => [persona(x.f), x.n, x.g, x.n - x.g - x.e, dia(x.ultimo.fecha)])));
+    if (!todos && orden.length > 10) { const b = enlace(`Ver los ${orden.length} rivales`, () => verRivales(true)); b.style.marginTop = "10px"; zona.append(b); }
+  };
+  verRivales(false);
+  const victorias = parejas.filter(p => p.g === 1).sort((a, b) => b.rival.entrada - a.rival.entrada).slice(0, 10);
+  pag.append(caja("dos", panel("Rivales más frecuentes", zona), panel("Mejores victorias", ...(victorias.length
+    ? [tabla([["Rival"], ["Nivel del rival"], ["Torneo"]], victorias.map(p => { const t = caja("", ir(rutaTorneo(p.t.id), p.t.nombre), " ", el("span", "pais", dia(p.t.fecha))); t.style.whiteSpace = "normal"; return [persona(p.rival), fuerza(p.rival), t]; })), el("p", "nota", "Ordenadas por el rating del rival al empezar el torneo. Solo partidas sin hándicap.")]
+    : [el("p", "nota", "Todavía no tiene victorias sin hándicap.")]))));
+  // Torneos, con las partidas de cada uno al pulsar
+  const tablaPasos = (nombre, pasos) => {
+  if (!pasos.length) return;
+  const t = el("table"), cab = el("tr"); t.append(cab);
+  [["Fecha"], [nombre === "Ligas" ? "Liga" : "Torneo"], ["Posición"], ["Ganadas", 1], ["Antes", 1, "opc"], ["Después", 1], ["Variación", 1], ["Rango"], ["Nota", 0, "opc"], ["Partidas"]].forEach(([x, d, o]) => cab.append(el("th", [d ? "num" : "", o || ""].join(" ").trim(), x)));
+  for (const p of [...pasos].reverse()) {
+    const tr = el("tr"), det = el("tr", "partidas"), td = el("td"), ul = el("ul"), suyas = juegos.filter(x => x.t.id === p.torneo_id); det.hidden = true; td.colSpan = 10; td.append(ul); det.append(td);
+    for (const x of suyas) { const li = el("li", x.g === 1 ? "" : "p"); li.append(el("b", "", resultado(x.g)), persona(x.rival), " ", el("span", "pais", `(${fuerza(x.rival)})${x.h ? `, hándicap ${x.h}` : ""}`)); ul.append(li); }
+    const ver = enlace("Ver", () => { det.hidden = !det.hidden; ver.textContent = det.hidden ? "Ver" : "Ocultar"; ver.setAttribute("aria-expanded", !det.hidden); }); ver.setAttribute("aria-expanded", "false"); ver.setAttribute("aria-label", "Partidas de " + p.torneo);
+    tr.append(el("td", "", dia(p.fecha)), p.ajuste ? el("td", "", p.torneo) : celda(ir(rutaTorneo(p.torneo_id), p.torneo)), el("td", "", puesto(p)), el("td", "num", p.ajuste ? "\u2013" : `${p.victorias} de ${p.partidas}`), el("td", "num opc", p.antes), el("td", "num", p.despues), el("td", "num", signo(p.despues - p.antes)), el("td", "", p.rango), el("td", "opc", p.nota), suyas.length ? celda(ver) : el("td", "", ""));
+    t.append(tr, det);
+  }
+  pag.append(panel(nombre, caja("rodar", t)));
+  };
+  tablaPasos("Torneos", j.pasos.filter(p => !deLiga(p))); tablaPasos("Ligas", j.pasos.filter(deLiga));
+  const ints = intsDe.get(j.id) || [];
+  if (ints.length) pag.append(panel("Otros torneos internacionales", tabla([["Fecha"], ["Torneo"], ["Posición"], ["Ganadas", 1]], ints.map(({t, f}) => [dia(t.fecha), ir(rutaInt(t), t.nombre), lugarDe(f, t), ganoDe(f, t)])), el("p", "nota", "No cuentan para el ranking.")));
+  const nueves = nuevesDe.get(j.id) || [];
+  if (nueves.length) pag.append(panel("Torneos 9x9", tabla([["Fecha"], ["Torneo"], ["Posición"], ["Ganadas", 1]], nueves.map(({t, f}) =>
+    [dia(t.fecha), ir(ruta9x9(t.id), t.nombre), f.pos ? `${f.pos}.º de ${t.filas.length}` : "\u2013", `${f.ganadas} de ${f.juegos.length}`])), el("p", "nota", "No cuentan para el ranking.")));
+}
+
+const jugadas = t => suma(t.filas, f => f.juegos.length) / 2;
+// --- Descarga de la tabla de resultados en PDF; sin datos de rating -------------
+function datosDescarga(t, tablero = "") {
+  const oficial = t.filas.some(f => f.oficial), mms = oficial && t.filas.some(f => f.oficial?.mms != null);
+  const ronda = p => textoRonda(p).replace("\u2212", "-"), porR = conRondas(t);
+  const lugar = t.ciudad || (tablero || /9x9/i.test(t.nombre) ? D.torneos.find(x => x.fecha === t.fecha)?.ciudad : "") || "";
+  // Una columna por ronda (R1, R2…); sin tabla oficial no se sabe la ronda de cada partida: P1, P2… en el orden registrado
+  const partidas = f => (porR ? f.oficial?.rondas || [] : f.juegos).map(ronda), n = Math.max(0, ...t.filas.map(f => partidas(f).length));
+  const tablaSola = sinPartidas(t), des = ["sos", "sosos"].filter(k => t.filas.some(f => (f.oficial || f)[k] != null)), conPuntos = oficial || !tablaSola;
+  const cols = [["N.º", 1], ["Pos.", 1], ["Jugador", 0], ["Rango", 0], ...(conPuntos ? [["Victorias", 1]] : []), ...(mms ? [["MMS", 1]] : []), ...des.map(k => [k.toUpperCase(), 1]),
+    ...Array.from({length: n}, (_, k) => [(porR ? "R" : "P") + (k + 1), 2])];
+  const filas = t.filas.map((f, i) => { const o = f.oficial, p = partidas(f);
+    return [i + 1, f.pos || "", nombreConPais(f), f.rango || "", ...(conPuntos ? [o ? o.puntos : f.ganadas] : []), ...(mms ? [o?.mms] : []), ...des.map(k => (o || f)[k]), ...Array.from({length: n}, (_, k) => p[k] ?? "")]; });
+  const simbolos = notaSimbolos(t).replace(/\u00ab|\u00bb/g, "").replace(" En las rondas, ", " En las rondas: ");
+  const nota = tablaSola ? [t.nota, "No se conserva el resultado de cada partida." + (oficial ? " Victorias" + (des.length ? ", " + des.map(k => k.toUpperCase()).join(" y ") : "") + " según la tabla oficial." : "")].filter(Boolean).join(" ") : (oficial ? "Victorias, " + (mms ? "MMS (puntaje McMahon), " : "") + des.map(k => k.toUpperCase()).join(" y ") + " oficiales del torneo. " : "SOS y SOSOS calculados con las partidas del torneo. ")
+    + (porR ? "En cada ronda (R1, R2…): N.º del rival y + ganó, - perdió, = empató." : "P1, P2…: partidas en el orden registrado (no se guardó la ronda de cada una ni los byes): N.º del rival y + ganó, - perdió, = empató.") + simbolos;
+  return {titulo: t.nombre + (tablero ? ` (${tablero})` : ""), fecha: t.fecha.split("-").reverse().join("-"), lugar, rondas: t.rondas || "",
+    jugadores: t.inscritos || (tablaSola && t.filas.length < 3 ? 0 : t.filas.length), partidas: jugadas(t), cols, filas, nota,
+    archivo: (t.fecha + " " + t.nombre + (tablero ? " " + tablero : "")).normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim()};
+}
+function bajar(contenido, tipo, nombre) {
+  const a = el("a"); a.href = URL.createObjectURL(new Blob([contenido], {type: tipo})); a.download = nombre;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+// PDF propio (sin librerías, para que la página siga funcionando sin internet): A4, Helvetica
+// doc: {titulo, lineas: [textos centrados], secciones: [{titulo, cols: [[nombre, 0 izq | 1 der | 2 centro]], filas, nota, estilo(fila, i) -> {negrita, fondo}, expandir}], archivo}
+function escribirPDF(doc) {
+  const W = 595.28, H = 841.89, M = 40;
+  const lienzo = document.createElement("canvas").getContext("2d");
+  const ancho = (texto, tam, negrita) => { lienzo.font = `${negrita ? "bold " : ""}${tam}px Arial, "Liberation Sans", Helvetica, sans-serif`; return lienzo.measureText(texto).width; };
+  const ansi = {"\u2014": 151, "\u2013": 150, "\u2018": 145, "\u2019": 146, "\u201c": 147, "\u201d": 148, "\u2022": 149, "\u20ac": 128, "\u2026": 133, "\u2212": 45};
+  const cod = texto => [...String(texto)].map(c => { const n = c.charCodeAt(0); const b = ansi[c] ?? (n < 256 ? n : 63);
+    return b === 40 || b === 41 || b === 92 ? "\\" + String.fromCharCode(b) : String.fromCharCode(b); }).join("");
+  const num = x => x == null || x === "" ? "" : typeof x === "number" ? (x % 1 ? (Math.floor(x) || "") + "\u00bd" : String(x)) : String(x);
+  const paginas = []; let ops = [];
+  const texto = (x, y, s, tam, negrita, gris) => ops.push(`BT /${negrita ? "F2" : "F1"} ${tam} Tf ${gris ? "0.4 0.4 0.4" : "0.1 0.1 0.1"} rg ${x.toFixed(2)} ${(H - y).toFixed(2)} Td (${cod(s)}) Tj ET`);
+  const centrado = (y, s, tam, negrita, gris) => texto((W - ancho(s, tam, negrita)) / 2, y, s, tam, negrita, gris);
+  const caja = (x, y, w, h, color) => ops.push(`${color} rg ${x.toFixed(2)} ${(H - y - h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f`);
+  const linea = (x1, y, x2) => ops.push(`0.8 0.8 0.8 RG 0.5 w ${x1.toFixed(2)} ${(H - y).toFixed(2)} m ${x2.toFixed(2)} ${(H - y).toFixed(2)} l S`);
+  // Título y preliminares, centrados
+  let y = M + 20, tamT = 20;
+  while (ancho(doc.titulo, tamT, true) > W - 2 * M && tamT > 12) tamT--;
+  centrado(y, doc.titulo, tamT, true); y += 26;
+  for (const l of doc.lineas.filter(Boolean)) { centrado(y, l, 12, false, true); y += 18; }
+  y += 12;
+  const nueva = () => { paginas.push(ops); ops = []; y = M; };
+  for (const sec of doc.secciones) {
+    if (sec.titulo) { if (y + 60 > H - M - 20) nueva(); texto(M, y + 4, sec.titulo, 12, true); y += 14; }
+    // Anchos según el contenido; si no cabe, letra más chica; lo que sobra va a la columna que se expande
+    let tam = 9.5, anchos, mar = 6;
+    const medir = () => sec.cols.map(([c, tipo], k) => Math.max(ancho(c, tam, true), ...sec.filas.map(f => ancho(num(f[k]), tam, true))) + 2 * mar + (tipo === 2 && mar === 6 ? 4 : 0));
+    // Antes de achicar mucho la letra, se juntan las columnas
+    for (const [t, m] of [[9.5, 6], [9, 6], [8.5, 6], [8, 6], [8.5, 3], [8, 3], [7.5, 3], [7, 3], [6.5, 3], [6, 3], [5.5, 2]]) { tam = t; mar = m; anchos = medir(); if (suma(anchos, x => x) <= W - 2 * M) break; }
+    const sobra = Math.max(0, W - 2 * M - suma(anchos, x => x)), rondas = sec.cols.map((c, k) => c[1] === 2 && k !== sec.expandir ? k : -1).filter(k => k >= 0);
+    if (rondas.length) rondas.forEach(k => anchos[k] += Math.min(sobra / rondas.length, 18)); anchos[sec.expandir ?? 0] += W - 2 * M - suma(anchos, x => x);
+    const alto = tam * 1.9, xs = anchos.map((_, k) => M + suma(anchos.slice(0, k), x => x));
+    const xTexto = (k, s, negrita) => { const tipo = sec.cols[k][1], w = ancho(s, tam, negrita); return tipo === 2 ? xs[k] + (anchos[k] - w) / 2 : tipo ? xs[k] + anchos[k] - mar - w : xs[k] + mar; };
+    const cabecera = () => { caja(M, y, W - 2 * M, alto, "0.9 0.92 0.95"); sec.cols.forEach(([c], k) => texto(xTexto(k, c, true), y + alto * .66, c, tam, true)); y += alto; };
+    cabecera();
+    sec.filas.forEach((f, i) => {
+      if (y + alto > H - M - 20) { nueva(); cabecera(); }
+      const e = sec.estilo ? sec.estilo(f, i) : {fondo: i % 2 ? "0.97 0.97 0.97" : ""};
+      if (e.fondo) caja(M, y, W - 2 * M, alto, e.fondo);
+      f.forEach((x, k) => { const s = num(x), negrita = typeof e.negrita === "function" ? e.negrita(k) : e.negrita; texto(xTexto(k, s, negrita), y + alto * .66, s, tam, negrita); });
+      y += alto; linea(M, y, W - M);
+    });
+    // Nota al pie de la tabla, en varias líneas si hace falta
+    y += 16;
+    if (sec.nota) {
+      let renglon = "";
+      for (const p of sec.nota.split(" ")) { if (ancho(renglon + " " + p, 8) > W - 2 * M) { if (y > H - M - 20) nueva(); texto(M, y, renglon.trim(), 8, false, true); y += 11; renglon = ""; } renglon += " " + p; }
+      if (renglon.trim()) { if (y > H - M - 20) nueva(); texto(M, y, renglon.trim(), 8, false, true); y += 11; }
+    }
+    y += 14;
+  }
+  paginas.push(ops);
+  // Pie de página y armado del archivo
+  const objs = [], add = x => (objs.push(x), objs.length);
+  const catalogo = add(""), arbol = add(""), f1 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"), f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const hijos = paginas.map((p, n) => {
+    ops = p; texto(M, H - 22, SITIO.titulo, 7.5, false, true); const pie = `Página ${n + 1} de ${paginas.length}`; texto(W - M - ancho(pie, 7.5), H - 22, pie, 7.5, false, true);
+    const flujo = ops.join("\n"), c = add(`<< /Length ${flujo.length} >>\nstream\n${flujo}\nendstream`);
+    return add(`<< /Type /Page /Parent ${arbol} 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${c} 0 R >>`);
+  });
+  objs[catalogo - 1] = `<< /Type /Catalog /Pages ${arbol} 0 R >>`;
+  objs[arbol - 1] = `<< /Type /Pages /Kids [${hijos.map(h => h + " 0 R").join(" ")}] /Count ${hijos.length} >>`;
+  const info = add(`<< /Title (${cod(doc.titulo)}) /Producer (${cod(SITIO.titulo)}) >>`);
+  let pdf = "%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n"; const pos = [];
+  objs.forEach((o, k) => { pos.push(pdf.length); pdf += `${k + 1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + pos.map(p => String(p).padStart(10, "0") + " 00000 n \n").join("")
+    + `trailer\n<< /Size ${objs.length + 1} /Root ${catalogo} 0 R /Info ${info} 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  bajar(Uint8Array.from(pdf, c => c.charCodeAt(0)), "application/pdf", doc.archivo + ".pdf");
+}
+const nombreArchivo = x => x.normalize("NFC").replace(/[^\p{L}\p{N} ._-]/gu, "").replace(/\s+/g, " ").trim();
+function descargarPDF(t, tablero) {
+  const d = datosDescarga(t, tablero), cols = d.cols.map(([c, tipo]) => [c, tipo]);
+  escribirPDF({titulo: d.titulo, archivo: d.archivo,
+    lineas: [[d.fecha, d.lugar].filter(Boolean).join("  \u00b7  "), [d.rondas ? `${d.rondas} ${d.rondas == 1 ? "ronda" : "rondas"}` : "", d.jugadores ? `${d.jugadores} jugadores` : "", d.partidas ? `${d.partidas} partidas` : ""].filter(Boolean).join("  \u00b7  "),
+      t.tentativo ? "Resultados tentativos: información incompleta o reconstruida; no son oficiales." : ""],
+    secciones: [{cols, filas: d.filas, nota: d.nota, expandir: 2, estilo: (f, i) => ({fondo: i % 2 ? "0.97 0.97 0.97" : "", negrita: k => k === 2 && f[1] === 1})}]});
+}
+// Botón "Descargar": baja la tabla de resultados del torneo en PDF
+function botonDescargar(t, tablero) {
+  const b = el("button", "descargar", "Descargar"); b.type = "button"; b.title = "Descargar la tabla de resultados en PDF";
+  b.setAttribute("aria-label", "Descargar resultados de " + t.nombre + " en PDF"); b.onclick = () => descargarPDF(t, tablero); return b;
+}
+const media = t => { const v = t.filas.filter(f => f.entrada != null).map(f => f.entrada); return v.length ? Math.round(suma(v, x => x) / v.length) : null; };
+const vistaT = {texto: "", ano: "", tipo: "", abiertas: new Set()};
+// Liga a la que pertenece; vacío si es un torneo
+const temporada = t => t.liga;
+const sinTemporada = t => t.claseLiga === "equipos" ? t.nombre.replace(/^[^:]+:\s*/, "") : t.nombre;
+function marcador(t) {          // victorias por país en un encuentro; el país del ranking primero si jugó
+  const por = new Map(); for (const f of t.filas) { const p = f.pais || PAIS; por.set(p, (por.get(p) || 0) + f.ganadas); }
+  const propio = por.has(PAIS), lista = [...por].sort((a, b) => propio ? (b[0] === PAIS) - (a[0] === PAIS) : b[1] - a[1]);
+  return {propio, a: lista[0]?.[1] || 0, b: lista[1]?.[1] || 0};
+}
+function paginaTorneos(pag) {
+  const buscar = el("input"), ano = el("select"), tipo = el("select"), cuerpo = el("div"), aviso = el("span", "nota"); aviso.style.margin = 0; aviso.setAttribute("role", "status");
+  buscar.type = "search"; buscar.placeholder = "Buscar por torneo, ciudad o jugador"; buscar.setAttribute("aria-label", "Buscar torneo"); buscar.value = vistaT.texto; buscar.autocomplete = "off";
+  ano.setAttribute("aria-label", "Año"); ano.append(new Option("Todos los años", ""), ...[...new Set(soloTorneos.map(t => t.fecha.slice(0, 4)))].map(a => new Option(a, a))); ano.value = vistaT.ano;
+  tipo.setAttribute("aria-label", "Tipo de torneo"); tipo.append(new Option("Nacionales e internacionales", ""), new Option("Nacionales", "Nacional"), new Option("Internacionales", "Internacional")); tipo.value = vistaT.tipo;
+  const delTipo = t => !tipo.value || t.tipo === tipo.value;
+  const filas = () => {
+    vistaT.texto = buscar.value; vistaT.ano = ano.value; vistaT.tipo = tipo.value; const q = palabras(buscar.value);
+    const ver = soloTorneos.filter(t => t.fecha.startsWith(ano.value) && delTipo(t) && (q.every(p => plano(t.nombre + " " + t.ciudad).includes(p)) || t.filas.some(f => q.every(p => plano(f.nombre).includes(p)))));
+    aviso.textContent = cuenta(ver.length, "torneo", "torneos");
+    medallas();
+    const filasT = [];
+    const filaTorneo = t => {
+      const nombre = caja("", ir(rutaTorneo(t.id), t.nombre));
+      if (t.tentativo) { const e = el("span", "etiqueta", "tentativo"); e.title = TEXTO_TENTATIVO; nombre.append(" ", e); }
+      if (t.fotos.length) nombre.append(" ", el("span", "etiqueta", cuenta(t.fotos.length, "foto", "fotos")));
+      filasT.push([dia(t.fecha), nombre, t.ciudad || "\u2013", t.tipo, t.rondas || "\u2013", t.filas.length, jugadas(t), botonDescargar(t)]);
+    };
+    for (const t of ver) filaTorneo(t);
+    const tablaT = ver.length ? tabla([["Fecha"], ["Torneo", 0, "ajusta"], ["Ciudad"], ["Tipo", 0, "opc"], ["Rondas", 1], ["Jugadores", 1], ["Partidas", 1, "opc"], [""]], filasT) : null;
+    cuerpo.replaceChildren(tablaT || el("p", "nota", "Sin resultados."));
+  };
+  // Palmarés de los torneos principales; sigue a los selectores de año y de tipo
+  const cajaPalmares = el("div"), tituloPalmares = el("h2"), LIMITE = 15; let todos = false;
+  function medallas() {
+    const lista = soloTorneos.filter(t => t.fecha.startsWith(ano.value) && delTipo(t)), conPos = lista.filter(t => t.filas.some(f => f.pos)), filas = medallero(conPos);
+    tituloPalmares.textContent = ["Palmarés", {Nacional: "nacional", Internacional: "internacional"}[tipo.value], ano.value].filter(Boolean).join(" ");
+    const nota = el("p", "nota", `${notaPalmares} Cuenta ${cuenta(conPos.length, "torneo", "torneos")} con posiciones cargadas, de ${lista.length}.`);
+    if (!filas.length) { cajaPalmares.replaceChildren(el("p", "nota", "No hay posiciones cargadas para estos torneos.")); return; }
+    const mas = filas.length > LIMITE ? [enlace(todos ? "Ver menos" : `Ver los ${filas.length} jugadores`, () => { todos = !todos; medallas(); })] : [];
+    cajaPalmares.replaceChildren(tablaPalmares(filas, todos ? Infinity : LIMITE), ...mas, nota);
+  }
+  const panelPalmares = panel("", tituloPalmares, cajaPalmares);
+  buscar.oninput = ano.onchange = tipo.onchange = filas; filas();
+  const items = [...soloTorneos].reverse().map(t => { return {valor: t.filas.length, pie: "", titulo: t.nombre, texto: `${dia(t.fecha)}, ${t.filas.length} jugadores`, ruta: rutaTorneo(t.id), ano: t.fecha.slice(0, 4)}; });
+  // El año va bajo su primer torneo, si cabe antes del siguiente
+  const separacion = Math.ceil(36 * items.length / (Math.min(innerWidth, 1240) - 70));
+  for (let k = items.length - 1, libre = Infinity; k >= 0; k--) if ((!k || items[k - 1].ano !== items[k].ano) && libre - k >= separacion) { items[k].pie = items[k].ano; libre = k; }
+  pag.append(caja("", titulo("Torneos"), el("p", "sub", "Pulsa un torneo para ver su página.")), panel("Jugadores por torneo", ...columnas(items)), caja("lado9", panel("", caja("controles", buscar, ano, tipo, aviso), cuerpo), panelPalmares));
+}
+
+// --- Temporada de la liga por equipos ------------------------------------------------
+const rutaTemporada = s => "#/liga/" + encodeURIComponent(s);
+const rivalDe = (t, f) => f.juegos[0] && f.juegos[0][0] > 0 ? t.filas[f.juegos[0][0] - 1] : null;
+function datosTemporada(s) {
+  const grupo = D.torneos.filter(t => temporada(t) === s).reverse(), marcas = grupo.map(marcador), conPropio = marcas.filter(m => m.propio);
+  const g = conPropio.filter(m => m.a > m.b).length, p = conPropio.filter(m => m.a < m.b).length, e = conPropio.length - g - p;
+  const partidas = grupo.reduce((x, t) => x + jugadas(t), 0), ganadasPropias = grupo.reduce((x, t) => x + suma(t.filas.filter(f => f.pais === PAIS), f => f.ganadas), 0);
+  // Jugadores del país y sus rivales, en orden cronológico
+  const porJugador = new Map();
+  for (const t of grupo) for (const f of t.filas) if (f.pais === PAIS) {
+    if (!porJugador.has(f.id)) porJugador.set(f.id, {f, juegos: []});
+    porJugador.get(f.id).juegos.push({t, rival: rivalDe(t, f), gano: f.ganadas > 0});
+  }
+  const jugadores = [...porJugador.values()].sort((a, b) => suma(b.juegos, x => x.gano) - suma(a.juegos, x => x.gano) || b.juegos.length - a.juegos.length);
+  // Partidas de cada encuentro, del lado del país (o del ganador si no jugó)
+  const encuentros = grupo.map((t, k) => { const m = marcas[k], lado = m.propio ? PAIS : (t.filas.find(f => f.ganadas) || t.filas[0])?.pais;
+    return {t, m, partidas: t.filas.filter(f => f.pais === lado).map(f => ({f, rival: rivalDe(t, f), gano: f.ganadas > 0}))}; });
+  const balance = conPropio.length ? `${g} G \u00b7 ${p} P` + (e ? ` \u00b7 ${e} E` : "") : "";
+  return {grupo, marcas, conPropio, balance, partidas, ganadasPropias, jugadores, encuentros};
+}
+function descargarTemporada(s) {
+  const d = datosTemporada(s), {grupo} = d, conPais = f => f ? nombreConPais(f) : "";
+  const corto = t => sinTemporada(t).replace(new RegExp(`^(Final )?${exp(NOMBRE)} vs `), "$1");
+  const filasJ = [], marcaJ = [];
+  for (const {f, juegos} of d.jugadores) juegos.forEach((j, k) => {
+    filasJ.push([k ? "" : f.nombre, corto(j.t), conPais(j.rival), j.rival?.rango || "", j.gano ? "+" : "\u2212", k ? "" : `${suma(juegos, x => x.gano)} de ${juegos.length}`]); marcaJ.push(!k);
+  });
+  const filasE = [], marcaE = [];
+  for (const {t, m, partidas} of d.encuentros) {
+    filasE.push([t.fecha.split("-").reverse().join("-"), sinTemporada(t) + (t.ciudad ? ` \u00b7 ${t.ciudad}` : ""), "", `${m.a}\u2013${m.b}`]); marcaE.push(true);
+    for (const x of partidas) { filasE.push(["", conPais(x.f), conPais(x.rival) + (x.rival?.rango ? ` ${x.rival.rango}` : ""), x.gano ? "+" : "\u2212"]); marcaE.push(false); }
+  }
+  escribirPDF({titulo: s, archivo: nombreArchivo(s),
+    lineas: [[EQUIPOS, grupo.length ? `${dia(grupo[0].fecha)} \u2013 ${dia(grupo[grupo.length - 1].fecha)}` : ""].filter(Boolean).join("  \u00b7  "),
+      [cuenta(grupo.length, "encuentro", "encuentros"), `${d.partidas} partidas`, d.balance ? `${NOMBRE}: ${d.balance}` : "", d.conPropio.length ? `${NOMBRE} ganó ${d.ganadasPropias} partidas` : ""].filter(Boolean).join("  \u00b7  ")],
+    secciones: [
+      ...(filasJ.length ? [{titulo: "Jugadores de " + NOMBRE, cols: [["Jugador", 0], ["Encuentro", 0], ["Rival", 0], ["Rango", 0], ["Res.", 2], ["Ganadas", 1]], filas: filasJ, expandir: 2,
+        estilo: (f, i) => ({fondo: "", negrita: k => k === 0 || k === 5}), nota: "+ ganó, - perdió. Rango: el declarado por el rival en ese encuentro."}] : []),
+      {titulo: "Encuentros", cols: [["Fecha", 0], ["Encuentro", 0], ["Rival", 0], ["Resultado", 2]], filas: filasE, expandir: 1,
+        estilo: (f, i) => ({fondo: marcaE[i] ? "0.95 0.95 0.95" : "", negrita: marcaE[i]})}]});
+}
+function botonTemporada(s) {
+  const b = el("button", "descargar", "Descargar"); b.type = "button"; b.title = "Descargar la temporada en PDF";
+  b.setAttribute("aria-label", "Descargar la temporada " + s + " en PDF"); b.onclick = () => descargarTemporada(s); return b;
+}
+function paginaTemporada(pag, s) {
+  const {grupo, marcas, conPropio, balance, partidas, ganadasPropias, jugadores, encuentros} = datosTemporada(s);
+  const ficha = ({t, rival, gano}) => {
+    const c = el("span", "ficha"); c.append(el("b", gano ? "gano" : "perdio", gano ? "+" : "\u2212"), " ");
+    if (rival) { c.append(persona(rival), " ", el("span", "nota", rival.rango)); } else c.append("sin rival");
+    if (/final/i.test(t.nombre)) c.append(" ", el("span", "nota", "(final)"));
+    c.title = `${sinTemporada(t)}, ${dia(t.fecha)}`; return c;
+  };
+  const tablaJug = jugadores.length ? tabla([["Jugador"], ["Rivales", 0, "ajusta"], ["Ganadas", 1]], jugadores.map(({f, juegos}) =>
+    [persona(f), caja("fichas", ...juegos.map(ficha)), `${suma(juegos, x => x.gano)} de ${juegos.length}`])) : el("p", "nota", NOMBRE + " no jugó en esta temporada.");
+  // Encuentros con sus partidas
+  const filasE = [], clases = [];
+  grupo.forEach((t, k) => {
+    const m = marcas[k], nombre = caja("", ir(rutaTorneo(t.id), sinTemporada(t))); if (t.ciudad) nombre.append(" ", el("span", "nota", "\u00b7 " + t.ciudad));
+    filasE.push([dia(t.fecha), nombre, "", el("b", m.propio ? (m.a > m.b ? "gano" : m.a < m.b ? "perdio" : "") : "", `${m.a}\u2013${m.b}`)]); clases.push("temporada");
+    const lado = m.propio ? PAIS : (t.filas.find(f => f.ganadas) || t.filas[0])?.pais;
+    for (const f of t.filas.filter(f => f.pais === lado)) {
+      const r = rivalDe(t, f), res = el("b", f.ganadas ? "gano" : "perdio", f.ganadas ? "+" : "\u2212");
+      filasE.push(["", persona(f), r ? caja("", persona(r), " ", el("span", "nota", r.rango)) : "\u2013", res]); clases.push("encuentro");
+    }
+  });
+  const tablaE = tabla([["Fecha"], ["Encuentro", 0, "ajusta"], ["Rival"], ["Resultado", 1]], filasE);
+  [...tablaE.querySelectorAll("tr")].slice(1).forEach((tr, k) => { tr.className = clases[k]; });
+  pag.append(caja("entre", ir("#/ligas", "\u2190 Todas las ligas"), el("span")),
+    caja("", titulo(s), el("p", "sub", [EQUIPOS, grupo.length ? `${dia(grupo[0].fecha)} \u2013 ${dia(grupo[grupo.length - 1].fecha)}` : "", grupo[0]?.tipo, cuenta(grupo.length, "encuentro", "encuentros")].filter(Boolean).join(" \u00b7 "))),
+    panel("", datos([...(conPropio.length ? [["Balance de " + NOMBRE, balance, `en ${cuenta(conPropio.length, "encuentro", "encuentros")}`]] : []),
+      ["Partidas", partidas, conPropio.length ? `${NOMBRE} ganó ${ganadasPropias}` : ""], [GENTE_M, jugadores.length, "jugaron al menos una partida"]])),
+    caja("entre", el("span"), botonTemporada(s)),
+    panel("Jugadores de " + NOMBRE, tablaJug),
+    panel("Encuentros", tablaE));
+}
+
+// --- Ligas: página propia, aparte de los torneos -------------------------------------
+const L = new Map();                         // nombre -> {nombre, unidad, equipos, partes: de la más antigua a la más reciente}
+for (const t of D.torneos) if (t.liga) {
+  if (!L.has(t.liga)) L.set(t.liga, {nombre: t.liga, unidad: t.unidad, equipos: t.claseLiga === "equipos", partes: []});
+  L.get(t.liga).partes.unshift(t);
+}
+const singular = u => u.replace(/s$/, ""), primeros = t => t.filas.filter(f => f.pos === 1).map(f => f.nombre).join(", ");
+const periodo = l => { const a = l.partes[0].fecha, b = l.partes.at(-1).fecha; return a === b ? dia(a) : `${dia(a)} \u2013 ${dia(b)}`; };
+// Suma de las partidas individuales de cada jugador en varios torneos
+function acumulado(torneos) {
+  const m = new Map();
+  for (const t of torneos) for (const f of t.filas) { const x = m.get(f.id) || {f, n: 0, g: 0, v: 0}; x.f = f; x.n += f.juegos.length; x.g += f.juegos.filter(p => p[1] === 1).length; x.v++; m.set(f.id, x); }
+  return [...m.values()].filter(x => x.n).sort((a, b) => b.g - a.g || a.n - b.n || plano(a.f.nombre).localeCompare(plano(b.f.nombre)));
+}
+const vistaL = {texto: "", clase: ""};
+function paginaLigas(pag) {
+  const buscar = el("input"), clase = el("select"), cuerpo = el("div", "derecha"), lado = el("div"), aviso = el("span", "nota"), LIMITE = 20; let todos = false;
+  aviso.style.margin = 0; aviso.setAttribute("role", "status");
+  buscar.type = "search"; buscar.placeholder = "Buscar por liga o jugador"; buscar.setAttribute("aria-label", "Buscar liga"); buscar.value = vistaL.texto; buscar.autocomplete = "off";
+  clase.setAttribute("aria-label", "Clase de liga"); clase.append(new Option("Todas las ligas", ""), new Option("Ligas nacionales", "n"), new Option(EQUIPOS, "p")); clase.value = vistaL.clase; if (![...L.values()].some(l => l.equipos)) clase.hidden = true;
+  const deClase = l => !clase.value || l.equipos === (clase.value === "p");
+  const nombreLiga = l => { const c = caja("", ir(rutaTemporada(l.nombre), l.nombre)); if (l.partes.some(t => t.tentativo)) { const e = el("span", "etiqueta", "tentativo"); e.title = TEXTO_TENTATIVO; c.append(" ", e); } return c; };
+  const ver = () => {
+    vistaL.texto = buscar.value; vistaL.clase = clase.value; const q = palabras(buscar.value);
+    const ligas = [...L.values()].filter(l => deClase(l) && (q.every(p => plano(l.nombre + (l.equipos ? " " + EQUIPOS : "")).includes(p)) || l.partes.some(t => t.filas.some(f => q.every(p => plano(f.nombre).includes(p))))));
+    aviso.textContent = cuenta(ligas.length, "liga", "ligas");
+    const nacionales = ligas.filter(l => !l.equipos), porEquipos = ligas.filter(l => l.equipos), partidas = l => suma(l.partes, jugadas);
+    cuerpo.replaceChildren(...(nacionales.length ? [panel("Ligas nacionales", tabla([["Período"], ["Liga", 0, "ajusta"], ["Partes", 0, "opc"], ["Jugadores", 1], ["Partidas", 1], [""]], nacionales.map(l =>
+        [periodo(l), nombreLiga(l), cuenta(l.partes.length, singular(l.unidad), l.unidad), acumulado(l.partes).length, partidas(l), botonLiga(l)])))] : []),
+      ...(porEquipos.length ? [panel(EQUIPOS, tabla([["Período"], ["Temporada", 0, "ajusta"], ["Encuentros", 1], ["Balance de " + NOMBRE], [GENTE_M, 1, "opc"], ["Partidas", 1, "opc"], [""]], porEquipos.map(l => { const d = datosTemporada(l.nombre);
+        return [periodo(l), nombreLiga(l), l.partes.length, d.balance || "\u2013", d.jugadores.length, d.partidas, botonTemporada(l.nombre)]; })), el("p", "nota", `G: encuentros ganados por ${NOMBRE}; P: perdidos; E: empatados.`))] : []),
+      ...(ligas.length ? [] : [el("p", "nota", "Sin resultados.")]));
+    record();
+  };
+  function record() {                        // sigue al selector de clase, no al buscador
+    const filas = acumulado([...L.values()].filter(deClase).flatMap(l => l.partes)).filter(x => x.f.pais === PAIS);
+    const nombre = {n: "las ligas nacionales", p: EQUIPOS}[clase.value] || "las ligas", mas = filas.length > LIMITE ? [enlace(todos ? "Ver menos" : `Ver los ${filas.length} jugadores`, () => { todos = !todos; record(); })] : [];
+    lado.replaceChildren(panel("Más victorias en " + nombre, tabla([["#", 1], ["Jugador"], ["Ganadas", 1], ["Partidas", 1], ["%", 1]], filas.slice(0, todos ? Infinity : LIMITE).map((x, k) => [k + 1, persona(x.f), x.g, x.n, porciento(x.g, x.n)])), ...mas,
+      el("p", "nota", `Partidas individuales de jugadores de ${NOMBRE} en todas las ediciones.`)));
+  }
+  buscar.oninput = clase.onchange = ver; ver();
+  pag.append(caja("", titulo("Ligas"), el("p", "sub", "Pulsa una liga para ver sus resultados. Sus partidas cuentan para el rating igual que las de los torneos.")),
+    caja("lado9", caja("derecha", panel("", caja("controles", buscar, clase, aviso)), cuerpo), lado));
+}
+// Una liga nacional: tabla acumulada, sus partes y las posiciones de cada una
+const porFechas = l => l.unidad === "fechas";
+const notaAcumulado = "Suma de todas las partidas individuales registradas, ordenada por victorias. No es la clasificación oficial de la liga.";
+function paginaLiga(pag, s) {
+  const l = L.get(s), filas = acumulado(l.partes), grupos = l.unidad === "grupos";
+  pag.append(caja("entre", ir("#/ligas", "\u2190 Todas las ligas"), botonLiga(l)),
+    caja("", titulo(s), el("p", "sub", [periodo(l), cuenta(l.partes.length, singular(l.unidad), l.unidad)].join(" \u00b7 "))),
+    ...(l.partes.some(t => t.tentativo) ? [el("p", "tentativo", TEXTO_TENTATIVO)] : []),
+    panel("", datos([[l.unidad[0].toUpperCase() + l.unidad.slice(1), l.partes.length], ["Jugadores", filas.length], ["Partidas", suma(l.partes, jugadas)]])));
+  const lista = panel(l.unidad[0].toUpperCase() + l.unidad.slice(1), tabla([["Fecha"], ["Nombre", 0, "ajusta"], ["Jugadores", 1], ["Partidas", 1], ...(porFechas(l) ? [] : [["Primer lugar"]])], l.partes.map(t =>
+    [dia(t.fecha), ir(rutaTorneo(t.id), t.nombre), t.filas.length, jugadas(t), ...(porFechas(l) ? [] : [primeros(t) || "\u2013"])])));
+  const total = grupos ? null : panel("Acumulado de la liga", tabla([["#", 1], ["Jugador"], ["Ganadas", 1], ["Partidas", 1], ["%", 1], [singular(l.unidad)[0].toUpperCase() + l.unidad.slice(1) + " jugadas", 1, "opc"]], filas.map((x, k) => [k + 1, persona(x.f), x.g, x.n, porciento(x.g, x.n), x.v])), el("p", "nota", notaAcumulado));
+  pag.append(...(total ? [caja("dos", total, lista)] : [lista]));
+  if (!porFechas(l)) for (const t of l.partes) pag.append(panel(t.nombre, caja("entre", ir(rutaTorneo(t.id), "Ver su página"), botonDescargar(t)), ...posiciones(t, f => ir(rutaJugador(f.id), f.nombre), true)));
+}
+function descargarLiga(l) {
+  const banda = i => ({fondo: i % 2 ? "0.97 0.97 0.97" : ""}), filas = acumulado(l.partes);
+  escribirPDF({titulo: l.nombre, archivo: nombreArchivo(l.nombre),
+    lineas: [periodo(l), [cuenta(l.partes.length, singular(l.unidad), l.unidad), `${filas.length} jugadores`, `${suma(l.partes, jugadas)} partidas`].join("  \u00b7  ")],
+    secciones: [...(l.unidad === "grupos" ? [] : [{titulo: "Acumulado de la liga", cols: [["N.º", 1], ["Jugador", 0], ["Ganadas", 1], ["Partidas", 1]], expandir: 1, filas: filas.map((x, k) => [k + 1, nombreConPais(x.f), x.g, x.n]), nota: notaAcumulado, estilo: (f, i) => banda(i)}]),
+      ...l.partes.map(t => ({titulo: `${t.nombre} \u00b7 ${dia(t.fecha)}`, cols: [["Pos.", 1], ["Jugador", 0], ["Rango", 0], ["Ganadas", 1], ["Partidas", 1]], expandir: 1, filas: t.filas.map(f => [f.pos || "", nombreConPais(f), f.rango || "", f.ganadas, f.juegos.length]), estilo: (f, i) => banda(i)}))]});
+}
+function botonLiga(l) {
+  const b = el("button", "descargar", "Descargar"); b.type = "button"; b.title = "Descargar la liga en PDF";
+  b.setAttribute("aria-label", "Descargar " + l.nombre + " en PDF"); b.onclick = () => descargarLiga(l); return b;
+}
+
+function paginaTorneo(pag, t) {
+  const hermanos = D.torneos.filter(x => x.liga === t.liga), i = hermanos.indexOf(t), m = media(t), debut = t.filas.filter(f => J.get(f.id)?.pasos.some(p => p.torneo_id === t.id && /^debut/.test(p.nota))).length;
+  const vecinos = el("span"); if (hermanos[i + 1]) vecinos.append(ir(rutaTorneo(hermanos[i + 1].id), "\u2190 Anterior")); if (hermanos[i + 1] && hermanos[i - 1]) vecinos.append("   "); if (hermanos[i - 1]) vecinos.append(ir(rutaTorneo(hermanos[i - 1].id), "Siguiente \u2192")); vecinos.style.whiteSpace = "pre";
+  const primeros = t.filas.filter(f => f.pos === 1);
+  const foto = t.fotos.length ? botonFoto(t, 0, "fotolibre") : null; if (foto) foto.firstChild.className = "fototorneo";
+  const album = t.fotos.length > 1 ? panel(`Fotos (${t.fotos.length})`, caja("album", ...t.fotos.map((_, k) => botonFoto(t, k, "")))) : null; if (album) album.id = "fotos";
+  const irAlbum = album ? [enlace(`Ver las ${t.fotos.length} fotos`, () => album.scrollIntoView({behavior: "smooth"}))] : [];
+  const enTemporada = temporada(t) ? [el("p", "sub", "")] : [];
+  if (enTemporada.length) enTemporada[0].append(ir(rutaTemporada(temporada(t)), `Parte de: ${temporada(t)}`));
+  pag.append(caja("entre", t.liga ? ir(rutaTemporada(t.liga), "\u2190 " + t.liga) : ir("#/torneos", "\u2190 Todos los torneos"), vecinos), caja("", titulo(t.nombre), el("p", "sub", [dia(t.fecha), t.ciudad, t.tipo, t.rondas ? cuenta(t.rondas, "ronda", "rondas") : ""].filter(Boolean).join(" · "))),
+    ...(t.descripcion ? [el("p", "descripcion", t.descripcion)] : []), ...enTemporada, ...(t.tentativo ? [el("p", "tentativo", TEXTO_TENTATIVO)] : []), ...(foto ? [foto] : []), ...irAlbum,
+    panel("", datos([...(primeros.length ? [["Primer lugar", primeros.map(f => f.nombre).join(", "), primeros.length === 1 ? `${primeros[0].ganadas} de ${primeros[0].juegos.length} partidas ganadas` : ""]] : []), ["Jugadores", t.filas.length, debut ? cuenta(debut, "debutante", "debutantes") : "sin debutantes"], ["Partidas", jugadas(t)],
+      ...(m == null ? [] : [["Nivel medio", rango(m), `${m} puntos al empezar`]])])));
+  pag.append(panel("Posiciones", caja("entre", el("span"), botonDescargar(t)), ...posiciones(t, f => ir(rutaJugador(f.id), f.nombre), true)));
+  if (album) pag.append(album);
+}
+
+// --- Fotos de cada torneo: la portada, el álbum y el visor a pantalla completa ---------
+function botonFoto(t, k, clase) {
+  const b = el("button", clase), f = el("img"); b.type = "button"; b.setAttribute("aria-label", `Ampliar foto ${k + 1} de ${t.fotos.length} de ${t.nombre}`);
+  f.src = t.fotos[k]; f.alt = ""; f.loading = "lazy"; f.onerror = () => b.remove(); b.onclick = () => abrirVisor(t, k); b.append(f); return b;
+}
+function abrirVisor(t, k) {
+  const v = el("dialog"), img = el("img"), texto = el("span"), n = t.fotos.length; v.id = "visor"; v.setAttribute("aria-label", "Fotos de " + t.nombre);
+  const boton = (x, nombre, accion) => { const b = el("button", "", x); b.type = "button"; b.setAttribute("aria-label", nombre); b.onclick = accion; return b; };
+  const ver = i => { k = (i + n) % n; img.src = t.fotos[k]; img.alt = `Foto ${k + 1} de ${t.nombre}`; texto.textContent = t.nombre + (n > 1 ? ` \u00b7 ${k + 1} de ${n}` : ""); };
+  const cerrar = () => v.close(), otraRuta = () => v.close(), pie = el("div"); let x0 = null;
+  if (n > 1) {
+    pie.append(boton("\u2190", "Foto anterior", () => ver(k - 1)), boton("\u2192", "Foto siguiente", () => ver(k + 1)));
+    v.onkeydown = e => { if (e.key === "ArrowLeft") ver(k - 1); else if (e.key === "ArrowRight") ver(k + 1); };
+    img.ontouchstart = e => { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; };
+    img.ontouchend = e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 45) ver(k + (d < 0 ? 1 : -1)); };
+  }
+  const cab = el("div"); cab.append(texto, boton("Cerrar", "Cerrar", cerrar)); v.append(cab, img, pie);
+  v.onclose = () => { removeEventListener("hashchange", otraRuta); v.remove(); };
+  addEventListener("hashchange", otraRuta); document.body.append(v); ver(k); v.showModal();
+}
+
+const TEXTO_TENTATIVO = "Resultados tentativos: este torneo se cargó con información incompleta o reconstruida, así que sus resultados no son oficiales.";
+// --- Torneos 9x9: solo informativos, no cuentan para el ranking ----------------
+const N9 = D.torneos9x9 || [], T9 = new Map(N9.map(t => [t.id, t])), ruta9x9 = id => "#/9x9/" + encodeURIComponent(id), nuevesDe = new Map();
+for (const t of N9) for (const f of t.filas) if (f.id) { if (!nuevesDe.has(f.id)) nuevesDe.set(f.id, []); nuevesDe.get(f.id).push({t, f}); }
+const aviso9x9 = () => el("p", "nota", "Los torneos 9x9 no cuentan para el ranking: no cambian el rating, ni los torneos o partidas de cada jugador.");
+// Palmarés: medallas por 1.º, 2.º y 3.º lugar; un empate de posición da medalla a cada uno
+function medallero(torneos) {
+  const m = new Map();
+  for (const t of torneos) for (const f of t.filas) if (f.pos >= 1 && f.pos <= 3) {
+    const k = f.id || "n:" + plano(f.nombre); if (!m.has(k)) m.set(k, {f, o: [0, 0, 0]}); m.get(k).o[f.pos - 1]++;
+  }
+  return [...m.values()].sort((a, b) => b.o[0] - a.o[0] || b.o[1] - a.o[1] || b.o[2] - a.o[2] || plano(a.f.nombre).localeCompare(plano(b.f.nombre)));
+}
+function tablaPalmares(filas, limite = Infinity, quien = "Jugador") {
+  const t = el("table"), cab = el("tr"); t.append(cab);
+  [["#", 1], [quien], ["\u{1F947}", 1, "1.er lugar"], ["\u{1F948}", 1, "2.º lugar"], ["\u{1F949}", 1, "3.er lugar"], ["Total", 1]].forEach(([x, d, ayuda]) => { const th = el("th", d ? "num" : "", x); if (ayuda) { th.title = ayuda; th.setAttribute("aria-label", ayuda); } cab.append(th); });
+  let pos = 0, antes = "";
+  filas.forEach(({f, o}, i) => { const k = o.join(); if (k !== antes) { pos = i + 1; antes = k; } if (i >= limite) return;
+    const tr = el("tr"); tr.append(el("td", "num", pos), celda(persona(f)), ...o.map(x => el("td", "num", x || "\u2013"))); const total = el("td", "num"); total.append(el("b", "", o[0] + o[1] + o[2])); tr.append(total); t.append(tr); });
+  return caja("rodar", t);
+}
+const notaPalmares = "\u{1F947} 1.er lugar, \u{1F948} 2.º, \u{1F949} 3.º. Ordenado por 1.er lugares, luego 2.º y luego 3.º. Si hay empate en una posición, cada uno recibe su medalla.";
+function palmares() {
+  const filas = medallero(N9);
+  return panel("Palmarés", filas.length ? tablaPalmares(filas) : el("p", "nota", "Todavía no hay posiciones cargadas."), el("p", "nota", notaPalmares));
+}
+function paginaNueve(pag) {
+  pag.append(caja("", titulo("Torneos 9x9"), el("p", "sub", "Tablero de 9x9. Pulsa un torneo para ver sus posiciones.")),
+    caja(N9.length ? "lado9" : "", panel("Torneos", N9.length ? tabla([["Fecha"], ["Torneo", 0, "ajusta"], ["Jugadores", 1], ["Partidas", 1, "opc"], ["Primer lugar", 0, "opc"], [""]], N9.map(t =>
+      [dia(t.fecha), ir(ruta9x9(t.id), t.nombre), t.filas.length, jugadas(t), t.filas.filter(f => f.pos === 1).map(f => f.nombre).join(", ") || "\u2013", botonDescargar(t, /9x9/i.test(t.nombre) ? "" : "9x9")])) : el("p", "nota", "Todavía no hay torneos 9x9."), aviso9x9()), ...(N9.length ? [palmares()] : [])));
+}
+function paginaNueveTorneo(pag, t) {
+  const primeros = t.filas.filter(f => f.pos === 1);
+  pag.append(caja("entre", ir("#/9x9", "\u2190 Todos los torneos 9x9"), el("span")), caja("", titulo(t.nombre), el("p", "sub", [dia(t.fecha), "9x9", t.rondas ? cuenta(t.rondas, "ronda", "rondas") : ""].filter(Boolean).join(" · "))),
+    panel("", datos([...(primeros.length ? [["Primer lugar", primeros.map(f => f.nombre).join(", ")]] : []), ["Jugadores", t.filas.length], ["Partidas", jugadas(t)]]), aviso9x9()),
+    panel("Posiciones", caja("entre", el("span"), botonDescargar(t, /9x9/i.test(t.nombre) ? "" : "9x9")), ...posiciones(t, f => ir(rutaJugador(f.id), f.nombre), true)));
+}
+
+// --- Otros torneos (pais.json): informativos. Las ediciones que cuentan son torneos normales del ranking:
+// aquí solo se listan, con enlace a su página de siempre --------------------------------
+const NI = D.internacionales || [], TI = new Map(NI.map(t => [t.id, t])), rutaInt = t => t.clase ? `#/${t.clase}/${encodeURIComponent(t.id)}` : rutaTorneo(t.id), intsDe = new Map();
+for (const t of NI) for (const f of t.filas) if (f.id) { if (!intsDe.has(f.id)) intsDe.set(f.id, []); intsDe.get(f.id).push({t, f}); }
+const CLASES = Object.fromEntries(D.clases.map(c => [c.id, c]));
+const edicionesDe = clase => [...NI.filter(t => t.clase === clase), ...(CLASES[clase].algunas ? soloTorneos.filter(t => t.serie === clase) : [])].sort((a, b) => a.fecha < b.fecha ? 1 : -1);
+const enInt = t => t.inscritos || t.filas.length, ganoDe = (f, t) => f.juegos.length ? `${f.ganadas} de ${f.juegos.length}` : f.oficial?.puntos != null ? `${decimal(f.oficial.puntos)} de ${t.rondas}` : "\u2013";
+const avisoInt = clase => el("p", "nota", "No cuenta para el ranking: no cambia el rating, ni los torneos o partidas de cada jugador." + (CLASES[clase].porQue ? " " + CLASES[clase].porQue : ""));
+const avisoAlgunas = clase => el("p", "nota", "Solo cambian el rating las ediciones marcadas con Cuenta. Las demás se muestran como información." + (CLASES[clase].porQue ? " " + CLASES[clase].porQue : ""));
+const lugarDe = (f, t) => f.pos ? `${f.pos}.º` + (t.inscritos || t.filas.length > 2 ? ` de ${enInt(t)}` : "") : "\u2013";
+function paginaInternacional(pag, clase) {
+  const ts = edicionesDe(clase), algunas = CLASES[clase].algunas, {nombre, texto} = CLASES[clase], delPais = t => t.filas.filter(f => f.pais === PAIS);
+  const propios = new Map(), paises = new Map();
+  for (const t of ts) for (const f of t.filas) {
+    if (f.pais === PAIS) { const k = f.id || "n:" + plano(f.nombre), x = propios.get(k) || {f, n: 0, mejor: null}; x.n++; if (f.pos && (!x.mejor || f.pos < x.mejor.f.pos)) x.mejor = {f, t}; propios.set(k, x); }
+    if (f.pos >= 1 && f.pos <= 3 && f.pais !== "XX") { if (!paises.has(f.pais)) paises.set(f.pais, {f: {nombre: nombrePais(f.pais), pais: PAIS}, o: [0, 0, 0]}); paises.get(f.pais).o[f.pos - 1]++; }
+  }
+  const lista = [...propios.values()].sort((a, b) => (a.mejor?.f.pos ?? 1e9) - (b.mejor?.f.pos ?? 1e9) || b.n - a.n);
+  const medallas = [...paises.values()].sort((a, b) => b.o[0] - a.o[0] || b.o[1] - a.o[1] || b.o[2] - a.o[2] || a.f.nombre.localeCompare(b.f.nombre));
+  const lado = [...(lista.length ? [panel(GENTE_M + " en " + nombre, tabla([["Jugador"], ["Veces", 1], ["Mejor posición"]], lista.map(x => [persona(x.f), x.n, x.mejor ? caja("", ir(rutaInt(x.mejor.t), lugarDe(x.mejor.f, x.mejor.t)), ` (${x.mejor.t.fecha.slice(0, 4)})`) : "\u2013"])))] : []),
+    ...(ts.length > 1 && medallas.length ? [panel("Palmarés por país", tablaPalmares(medallas, Infinity, "País"))] : [])];
+  pag.append(caja("", titulo(nombre), el("p", "sub", (texto ? texto + " " : "") + "Pulsa una edición para ver sus posiciones.")),
+    caja(lado.length && !algunas ? "lado9" : "", panel("Ediciones", ts.length ? tabla([["Fecha"], ["Torneo", 0, "ajusta"], ...(algunas ? [["Rating"]] : []), ["Sede", 0, algunas ? "opc ajusta" : "opc"], ["Jugadores", 1, "opc"], [NOMBRE, 0, "ajusta"], ["Primer lugar", 0, algunas ? "opc ajusta" : "opc"], [""]], ts.map(t => {
+      const n = caja("", ir(rutaInt(t), t.nombre)), ch = caja(""); if (t.tentativo) { const e = el("span", "etiqueta", "tentativo"); e.title = TEXTO_TENTATIVO; n.append(" ", e); }
+      const cl = delPais(t), max = algunas && cl.length > 6 ? 3 : cl.length; cl.slice(0, max).forEach(f => ch.append(caja("", persona(f), f.pos ? `, ${f.pos}.º` : ""))); if (cl.length > max) ch.append(caja("", ir(rutaInt(t), `y ${cl.length - max} más`))); if (!ch.childNodes.length) ch.append("\u2013");
+      return [dia(t.fecha), n, ...(algunas ? [t.clase ? "No cuenta" : el("b", "", "Cuenta")] : []), t.ciudad || "\u2013", t.filas.length > 2 ? enInt(t) : "\u2013", ch, primeros(t) || "\u2013", botonDescargar(t)]; })) : el("p", "nota", "Todavía no hay ediciones cargadas."), algunas ? avisoAlgunas(clase) : avisoInt(clase)), ...(lado.length ? [caja("derecha", ...lado)] : [])));
+}
+function paginaInternacionalTorneo(pag, t) {
+  const g = primeros(t), ch = t.filas.filter(f => f.pais === PAIS), {nombre} = CLASES[t.clase];
+  pag.append(caja("entre", ir("#/" + t.clase, "\u2190 Todas las ediciones: " + nombre), el("span")),
+    caja("", titulo(t.nombre), el("p", "sub", [dia(t.fecha), t.ciudad, t.rondas ? cuenta(t.rondas, "ronda", "rondas") : ""].filter(Boolean).join(" \u00b7 "))),
+    ...(t.tentativo ? [el("p", "tentativo", TEXTO_TENTATIVO)] : []), ...(t.nota ? [el("p", "tentativo", t.nota)] : []),
+    panel("", datos([...(g ? [["Primer lugar", g]] : []), ...ch.map(f => [NOMBRE, f.nombre, [f.pos ? lugarDe(f, t) : "", ganoDe(f, t) === "\u2013" ? "" : "ganó " + ganoDe(f, t)].filter(Boolean).join(", ")]), ...(t.filas.length > 2 ? [["Jugadores", enInt(t)]] : []), ...(sinPartidas(t) ? [] : [["Partidas", jugadas(t)]])]), avisoInt(t.clase)),
+    panel("Posiciones", caja("entre", el("span"), botonDescargar(t)), ...posiciones(t, f => ir(rutaJugador(f.id), f.nombre), true)));
+}
+const acceso = (ruta, nombre, texto) => { const a = el("a", "panel"); a.href = ruta; a.append(el("b", "", nombre), el("span", "", texto)); return a; };
+const otrosTorneos = () => [["9x9", N9.length, "Tablero de 9x9"], ...D.clases.map(c => [c.id, edicionesDe(c.id).length, c.texto.replace(/\.$/, "")])].filter(x => x[1]);
+const nombreOtro = c => CLASES[c]?.nombre || c;
+function paginaOtros(pag) {
+  pag.append(caja("", titulo("Otros torneos"), el("p", "sub", "Se muestran como información. No cuentan para el ranking" + (D.clases.some(c => c.algunas) ? ", salvo las ediciones que lo indican." : "."))),
+    caja("accesos", ...otrosTorneos().map(([c, n, texto]) => acceso("#/" + c, nombreOtro(c), `${texto ? texto + ". " : ""}${cuenta(n, c === "9x9" ? "torneo" : "edición", c === "9x9" ? "torneos" : "ediciones")}`))));
+}
+// Menú desplegable; sin datos de un tipo, su enlace no aparece
+{
+  const otros = $("otros"), b = otros.querySelector("button"), sub = $("submenu"), hay = otrosTorneos();
+  for (const [c] of hay) { const a = el("a", "", nombreOtro(c)); a.href = "#/" + c; sub.append(a); }
+  if (!hay.length) otros.remove();
+  const abrir = si => { sub.hidden = !si; b.setAttribute("aria-expanded", si); if (si) { sub.style.left = ""; const x = sub.getBoundingClientRect().right - document.documentElement.clientWidth + 8; if (x > 0) sub.style.left = `${-12 - x}px`; } };
+  b.onclick = () => abrir(sub.hidden);
+  sub.onclick = () => abrir(false);
+  otros.addEventListener("focusout", e => { if (e.relatedTarget && !otros.contains(e.relatedTarget)) abrir(false); });
+  addEventListener("pointerdown", e => { if (!otros.contains(e.target)) abrir(false); });
+  otros.onkeydown = e => {
+    const as = [...sub.querySelectorAll("a")], k = as.indexOf(document.activeElement);
+    if (e.key === "Escape" && !sub.hidden) { abrir(false); b.focus(); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); abrir(true); (as[k + (e.key === "ArrowDown" ? 1 : -1)] || as[e.key === "ArrowDown" ? 0 : as.length - 1]).focus(); }
+  };
+}
+
+// --- Portada y galería -----------------------------------------------------------------
+const nacionalActivo = j => j.pais === PAIS && ultimaFecha(j) >= D.activosDesde;
+const miles = n => String(n).replace(/\B(?=(\d{3})+$)/g, ".");
+function retrato(j) {
+  const a = ir(rutaJugador(j.id), ""), f = el("img"); a.className = ""; f.src = j.foto; f.alt = ""; f.loading = "lazy"; f.onerror = () => a.remove();
+  a.append(f, el("b", "", j.nombre), el("span", "", j.pasos.at(-1).rango + (j.pais === PAIS ? "" : " \u00b7 " + siglaPais(j.pais)))); return a;
+}
+const conFoto = () => D.jugadores.filter(j => j.foto);
+const mas = (ruta, texto) => { const p = el("p", "mas"); p.append(ir(ruta, texto)); return p; };
+function buscador() {
+  const zona = el("div", "busca"), caja = el("input"), ul = el("ul", "hallazgos"); ul.hidden = true;
+  caja.type = "search"; caja.placeholder = "Buscar jugador, torneo o liga"; caja.autocomplete = "off"; caja.setAttribute("aria-label", caja.placeholder);
+  caja.oninput = () => {
+    const q = palabras(caja.value), calza = x => q.every(p => plano(x).includes(p)); ul.hidden = !q.length; if (!q.length) return;
+    const fila = (ruta, texto, detalle) => { const li = el("li"), a = el("a"); a.href = ruta; a.append(el("span", "", texto), el("span", "pais", detalle)); li.append(a); return li; };
+    const js = D.jugadores.filter(j => calza(j.nombre)), ls = [...L.values()].filter(l => calza(l.nombre)), ts = [...soloTorneos, ...NI].filter(t => calza(t.nombre + " " + t.fecha.slice(0, 4)));
+    const hay = [...js.slice(0, 5).map(j => fila(rutaJugador(j.id), j.nombre, `${j.pasos.at(-1).rango}${j.pais === PAIS ? "" : ", " + siglaPais(j.pais)}`)), ...ls.slice(0, 3).map(l => fila(rutaTemporada(l.nombre), l.nombre, "liga")), ...ts.slice(0, 4).map(t => fila(t.clase ? rutaInt(t) : rutaTorneo(t.id), t.nombre, dia(t.fecha)))];
+    if (!hay.length) { const li = el("li"); li.append(el("span", "", "Sin resultados.")); hay.push(li); }
+    ul.replaceChildren(...hay);
+  };
+  zona.onkeydown = e => {
+    const as = [...ul.querySelectorAll("a")], k = as.indexOf(document.activeElement);
+    if (e.key === "Escape") { ul.hidden = true; caja.focus(); }
+    else if (e.key === "Enter" && k < 0 && !ul.hidden && as[0]) { e.preventDefault(); navegar(as[0].getAttribute("href")); }
+    else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !ul.hidden && as.length) { e.preventDefault(); (as[k + (e.key === "ArrowDown" ? 1 : -1)] || caja).focus(); }
+  };
+  zona.addEventListener("focusout", e => { if (!zona.contains(e.relatedTarget)) ul.hidden = true; });
+  caja.onfocus = () => { if (caja.value.trim()) caja.oninput(); };
+  ul.onmousedown = e => e.preventDefault();       // que el clic no cierre la lista antes de abrir el enlace
+  zona.append(caja, ul); return zona;
+}
+function paginaPortada(pag) {
+  const presenta = panel("", titulo(SITIO.titulo)); presenta.classList.add("presenta");
+  if (!D.torneos.length) { presenta.append(el("p", "", "Todavía no hay torneos. Cuando se cargue el primero, aquí aparecerán el ranking y los resultados.")); pag.append(presenta); return; }
+  const activos = D.jugadores.filter(nacionalActivo), fotos = conFoto(), partidas = suma(D.torneos, jugadas);
+  presenta.append(el("p", "", `Todos los jugadores y partidas de los torneos y ligas que cuentan para el ranking, desde ${D.torneos.at(-1).fecha.slice(0, 4)}. Actualizado hasta el ${dia(D.fecha)}.`), buscador());
+  const accesos = caja("accesos", acceso("#/jugadores", "Jugadores", "Ranking completo"), acceso("#/comparar", "Comparar", "Progreso de hasta 4 jugadores"), acceso("#/torneos", "Torneos", "Resultados y palmarés"), acceso("#/ligas", "Ligas", [...L.values()].some(l => l.equipos) ? "Nacionales y " + EQUIPOS : "Resultados y tablas"),
+    ...(otrosTorneos().length ? [acceso("#/otros", "Otros torneos", otrosTorneos().map(x => nombreOtro(x[0])).join(", ").replace(/, ([^,]*)$/, " y $1"))] : []), ...(fotos.length || D.torneos.some(t => t.fotos.length) ? [acceso("#/galeria", "Galería", "Fotos de torneos y jugadores")] : []));
+  const top = panel(`Los 10 mejores ${GENTE} activos`, tabla([["#", 1], ["Jugador"], ["Club", 0, "opc"], ["Rango"], ["Rating", 1]], activos.slice(0, 10).map((j, k) => [k + 1, persona(j), j.club || "\u2013", j.pasos.at(-1).rango, j.pasos.at(-1).despues])), mas("#/jugadores", "Ver el ranking completo"),
+    el("p", "nota", `Activos: jugaron en los ${D.mesesActivo} meses previos al último torneo.`));
+  // Fotos: jugadores del país que jugaron más recientemente
+  const recientes = fotos.filter(j => j.pais === PAIS).sort((a, b) => ultimaFecha(a) < ultimaFecha(b) ? 1 : ultimaFecha(a) > ultimaFecha(b) ? -1 : 0).slice(0, 6);
+  const galeria = recientes.length ? [panel("Jugadores", caja("galeria pocas", ...recientes.map(retrato)), mas("#/galeria", `Ver la galería completa (${fotos.length} fotos)`))] : [];
+  const numeros = panel("El ranking en números", datos([["Jugadores", miles(D.jugadores.length), `${D.jugadores.filter(j => j.pais === PAIS).length} ${GENTE}`], [GENTE_M + " activos", activos.length], ["Partidas", miles(partidas)], ["Torneos", soloTorneos.length], ["Ligas", L.size], ...(N9.length ? [["Torneos 9x9", N9.length, "no cuentan para el rating"]] : [])]));
+  const ultimos = el("ul", "ultimos"), [ultimo] = soloTorneos;
+  for (const t of soloTorneos.slice(0, 8)) {
+    const li = el("li"), g = primeros(t); li.append(ir(rutaTorneo(t.id), t.nombre), el("p", "", [dia(t.fecha), t.ciudad, `${t.filas.length} jugadores`, g ? "1.º " + g : ""].filter(Boolean).join(" \u00b7 "))); ultimos.append(li);
+  }
+  const foto = ultimo?.fotos.length ? el("img", "fotoultimo") : null; if (foto) { foto.src = ultimo.fotos[0]; foto.alt = "Foto de " + ultimo.nombre; foto.onerror = () => foto.remove(); }
+  const torneos = panel("Últimos torneos", ...(foto ? [foto] : []), ultimos, mas("#/torneos", `Ver los ${soloTorneos.length} torneos`));
+  pag.append(presenta, accesos, caja("portada", caja("", top, ...galeria), caja("", torneos, numeros)));
+}
+// --- Info: cómo se calcula el rating y qué torneos cuentan. Los datos del país vienen de pais.json ---------
+function paginaInfo(pag) {
+  const parrafo = (...x) => { const p = el("p"); p.append(...x); return p; }, sub = t => el("h3", "", t);
+  const lista = (tipo, clase, filas) => { const l = el(tipo, clase); filas.forEach(x => { const li = el("li"); Array.isArray(x) ? li.append(el("b", "", x[0]), " ", ...x.slice(1)) : li.append(x); l.append(li); }); return l; };
+  const egf = el("a", "enlace", "Federación Europea de Go (EGF)"); egf.href = "https://www.europeangodatabase.eu/EGD/EGF_rating_system.php"; egf.target = "_blank"; egf.rel = "noopener";
+  const region = soloTorneos.filter(t => t.tipo === "Internacional"), enPais = soloTorneos.length - region.length;
+  const ligas = [...L.values()], nacionales = ligas.filter(l => !l.equipos), porEquipos = ligas.filter(l => l.equipos), rutaDeLiga = l => ir("#/liga/" + encodeURIComponent(l.nombre), l.nombre), otros = Object.fromEntries(otrosTorneos().map(x => [x[0], x[1]]));
+  const enlaces = (cabeza, filas) => filas.length ? [sub(cabeza), lista("ul", "listado", filas)] : [];
+
+  const calculo = panel("Cómo se calcula el rating",
+    parrafo("Se usa la fórmula de la ", egf, ", en su versión de 2021. Después de cada torneo se sigue este procedimiento:"),
+    lista("ol", "", [
+      ["Rating de entrada.", "Se toma el rating que cada jugador tenía antes del torneo. Es el que se usa en todas sus partidas."],
+      ["Resultado esperado.", "Para cada partida se calcula la probabilidad de ganar de cada uno, según la diferencia de rating y el hándicap."],
+      ["Comparación.", "Si a un jugador le va mejor de lo esperado, su rating sube; si le va peor, baja. Ganarle a alguien más fuerte suma más."],
+      ["Rating nuevo.", "Se suman los cambios de todas sus partidas y queda el rating con que entrará al próximo torneo."]]),
+    sub("Rating y rango"),
+    parrafo("Cada rango equivale a 100 puntos, y a cada rating le corresponde el rango más cercano. Por ejemplo, 1 dan va de 2050 a 2149."),
+    tabla([["Rango"], ["20k", 1], ["15k", 1, "opc"], ["10k", 1], ["5k", 1], ["1k", 1], ["1d", 1], ["3d", 1], ["5d", 1, "opc"], ["7d", 1, "opc"]], [["Rating", 100, 600, 1100, 1600, 2000, 2100, 2300, 2500, 2700]]),
+    sub("Un ejemplo"),
+    parrafo("Un 1 kyu con 2000 puntos juega sin hándicap contra un 1 dan con 2100. Tiene un 36 % de probabilidad de ganar."),
+    tabla([["Si gana"], ["El 1 kyu (2000)", 1], ["El 1 dan (2100)", 1]], [["El 1 kyu", "+13,5", "\u221210,7"], ["El 1 dan", "\u22126,5", "+6,9"]]),
+    sub("La fórmula"),
+    el("div", "formula", `rating nuevo = rating + con × (resultado \u2212 esperado) + bonus
+
+esperado = 1 / (1 + exp(beta(rival) \u2212 beta(propio)))
+beta(r)  = \u22127 × ln(3300 \u2212 r)
+con      = ((3300 \u2212 r) / 200)^1,6
+bonus    = ln(1 + exp((2300 \u2212 r) / 80)) / 5`),
+    lista("ul", "reglas", [
+      ["Resultado:", "1 si ganó, 0,5 si empató y 0 si perdió."],
+      ["Con:", "cuánto se mueve el rating. Es mayor en los rangos bajos, donde se progresa más rápido."],
+      ["Bonus:", "un pequeño aumento en cada partida, porque los jugadores mejoran con el tiempo."]]));
+
+  const reglas = panel("Reglas del ranking", lista("ul", "reglas", [
+    ["Debutantes:", "parten con el rango que declararon en su primer torneo que cuenta. Si no declararon ninguno, parten en 10k."],
+    ["Ascensos:", "quien declara 2 o más rangos sobre el mejor que había declarado parte el torneo con el rating de ese nuevo rango. Esta regla nunca baja el rating."],
+    ["Hándicap:", "con hándicap, a Negras se le suman puntos solo para calcular el resultado esperado: 100 por cada piedra, menos 50."],
+    ["Ajustes:", "en casos puntuales, si un jugador entró con un rango equivocado, su nivel se corrige a mano y se recalcula a sus rivales."],
+    ["Mismo peso:", "todos los torneos y ligas valen igual. Esto y el debut en 10k son decisiones de este sistema, no de la EGF."],
+    ["Activos:", `son quienes jugaron en los ${D.mesesActivo} meses previos al último torneo.`]]));
+
+  const cuentan = panel("Torneos y ligas que cuentan",
+    parrafo("Para que un torneo cuente hay que saber quién jugó con quién y quién ganó. Con eso, estos son los que se usan:"),
+    tabla([["Tipo"], ["Cantidad", 1], ["Por qué"]], [
+      ["Torneos nacionales", enPais, "Son la base del ranking. Incluye los clasificatorios a torneos internacionales."],
+      ...(region.length ? [["Torneos internacionales", region.length, SITIO.porQueInternacionales || "Se conoce el resultado de cada partida y sirven para comparar a los jugadores con los de otros países."]] : []),
+      ...(nacionales.length ? [["Ligas nacionales", nacionales.length, "Son partidas entre jugadores del país y se conoce el resultado de cada una."]] : []),
+      ...(porEquipos.length ? [["Temporadas de " + EQUIPOS, porEquipos.length, SITIO.equipos.descripcion || "Es una liga de países por equipos. Se conoce el resultado de cada partida."]] : [])]),
+    ...enlaces("Ligas nacionales", nacionales.map(rutaDeLiga)), ...enlaces(EQUIPOS, porEquipos.map(rutaDeLiga)), ...enlaces("Torneos internacionales", region.map(t => ir(rutaTorneo(t.id), t.nombre))),
+    mas("#/torneos", "Ver los torneos"));
+
+  const noCuentan = panel("Torneos que no cuentan",
+    parrafo("Se pueden consultar en la página si están cargados, pero no cambian el rating:"),
+    tabla([["Torneo"], ["Por qué"]], [
+      ...D.clases.map(c => [otros[c.id] ? ir("#/" + c.id, c.nombre) : c.nombre, [c.algunas ? "Solo cuentan algunas ediciones." : "", c.porQue].filter(Boolean).join(" ") || "Se muestra solo como información."]),
+      [otros["9x9"] ? ir("#/9x9", "Torneos 9x9") : "Torneos 9x9", "Es otro tamaño de tablero."]]),
+    el("p", "nota", "Los clasificatorios nacionales a torneos internacionales sí cuentan."));
+
+  // Los manuales y para quién es cada uno: pais.json
+  const manuales = (D.manuales || []).map(m => { const a = el("a", "enlace", m.titulo); a.href = m.url; a.download = m.titulo + ".pdf"; return [a, m.para, `PDF, ${m.bytes < 1e6 ? Math.ceil(m.bytes / 1e3)+ "\u00a0KB" : (m.bytes / 1e6).toFixed(1).replace(".", ",") + "\u00a0MB"}`]; });
+  const guias = manuales.length ? [panel("Manuales para descargar", tabla([["Manual"], ["Para quién es"], ["Archivo", 0, "opc"]], manuales))] : [];
+
+  pag.append(caja("info", titulo("Cómo funciona el ranking"), el("p", "sub", "Cómo se calcula el rating, qué torneos y ligas se usan, y por qué."), ...guias, calculo, reglas, cuentan, noCuentan));
+}
+function paginaGaleria(pag) {
+  const fotos = conFoto().sort((a, b) => plano(a.nombre).localeCompare(plano(b.nombre)));
+  const albumes = D.torneos.filter(t => t.fotos.length).map(t => { const a = ir(rutaTorneo(t.id), ""), f = el("img"); a.className = ""; f.src = t.fotos[0]; f.alt = ""; f.loading = "lazy"; f.onerror = () => f.remove(); a.append(f, el("b", "", t.nombre), el("span", "", `${dia(t.fecha)} \u00b7 ${cuenta(t.fotos.length, "foto", "fotos")}`)); return a; });
+  pag.append(caja("", titulo("Galería"), el("p", "sub", fotos.length || albumes.length ? "Pulsa una foto para ver el torneo o el jugador." : "Todavía no hay fotos.")),
+    ...(albumes.length ? [panel("Torneos", caja("albumes", ...albumes))] : []), ...(fotos.length ? [panel(`Jugadores (${fotos.length})`, caja("galeria", ...fotos.map(retrato)))] : []));
+}
+
+// --- Pie de todas las páginas: autoría y contacto (se cambia en pais.json) ------
+{
+  const {nombre, desde, correo} = D.autor || {}, pie = el("footer"), d = el("div"), linea = (...x) => { const p = el("p"); p.append(...x); d.append(p); };
+  if (nombre || correo) {
+    linea(el("b", "", SITIO.titulo)); pie.id = "autoria";
+    if (nombre) linea(`Mantenido por ${nombre}${desde ? " desde " + desde : ""}.`);
+    if (correo) { const a = el("a", "enlace", correo); a.href = "mailto:" + correo; a.style.display = "inline"; linea("¿Encontraste un error o falta un torneo? Escribe a ", a, "."); }
+    pie.append(d); $("pagina").after(pie); if ($("inicio").compareDocumentPosition(pie) & Node.DOCUMENT_POSITION_PRECEDING) $("inicio").after(pie);
+  }
+}
+
+// --- Navegación: la dirección (#/jugador/...) se puede compartir y funciona con Atrás ---
+let alRedimensionar = null, rutaActual = null, porEnlace = false;
+const altura = new Map();                   // desplazamiento de cada página, para volver al mismo lugar
+function titulo(texto) { const h = el("h1", "", texto); h.tabIndex = -1; return h; }
+function navegar(ruta) { porEnlace = true; if (location.hash === ruta) mostrarRuta(); else location.hash = ruta; }
+function mostrarRuta() {
+  const primera = rutaActual === null, partes = (location.hash || "#/").slice(2).split("/"), pag = $("pagina"), [seccion] = partes; let dato = partes[1] || "", nombre = "";
+  try { dato = decodeURIComponent(dato); } catch {}
+  rutaActual = location.hash; alRedimensionar = null; $("nube").style.visibility = "hidden"; pag.replaceChildren();
+  const portada = !["comparar", "galeria", "jugadores", "jugador", "torneos", "torneo", "ligas", "liga", "9x9", "otros", "info", ...D.clases.map(c => c.id)].includes(seccion), inicio = seccion === "comparar"; $("inicio").hidden = !inicio; pag.hidden = inicio;
+  if (portada) paginaPortada(pag);
+  else if (seccion === "info") { paginaInfo(pag); nombre = "Info"; }
+  else if (seccion === "galeria") { paginaGaleria(pag); nombre = "Galería"; }
+  else if (inicio) { nombre = "Comparar jugadores"; dibujar(); alRedimensionar = () => { if (!torneo) grafico(); }; }
+  else if (seccion === "jugadores") { paginaJugadores(pag); nombre = "Jugadores"; }
+  else if (seccion === "torneos") { paginaTorneos(pag); nombre = "Torneos"; }
+  else if (seccion === "ligas") { paginaLigas(pag); nombre = "Ligas"; }
+  else if (seccion === "liga") { const l = L.get(dato); nombre = l ? dato : "No encontrada"; if (l) (l.equipos ? paginaTemporada : paginaLiga)(pag, dato); else pag.append(titulo("No encontrada"), caja("", ir("#/ligas", "Ver todas las ligas"))); }
+  else if (seccion === "otros") { paginaOtros(pag); nombre = "Otros torneos"; }
+  else if (CLASES[seccion] && !dato) { paginaInternacional(pag, seccion); nombre = CLASES[seccion].nombre; }
+  else if (CLASES[seccion]) { const t = TI.get(dato); nombre = t ? t.nombre : "No encontrado"; if (t) paginaInternacionalTorneo(pag, t); else pag.append(titulo("No encontrado"), caja("", ir("#/" + seccion, "Ver todas las ediciones"))); }
+  else if (seccion === "9x9" && !dato) { paginaNueve(pag); nombre = "Torneos 9x9"; }
+  else if (seccion === "9x9") { const t = T9.get(dato); nombre = t ? t.nombre : "No encontrado"; if (t) paginaNueveTorneo(pag, t); else pag.append(titulo("No encontrado"), caja("", ir("#/9x9", "Ver todos los torneos 9x9"))); }
+  else {
+    const x = seccion === "jugador" ? porRuta.get(dato) : T.get(dato); nombre = x ? x.nombre : "No encontrado";
+    if (x) (seccion === "jugador" ? paginaJugador : paginaTorneo)(pag, x);
+    else pag.append(titulo("No encontrado"), caja("", seccion === "jugador" ? ir("#/jugadores", "Ver todos los jugadores") : ir("#/torneos", "Ver todos los torneos")));
+  }
+  document.title = (nombre ? nombre + " - " : "") + SITIO.titulo;
+  const activa = portada ? "#/" : inicio ? "#/comparar" : seccion.startsWith("jugador") ? "#/jugadores" : seccion.startsWith("liga") || (seccion === "torneo" && T.get(dato)?.liga) ? "#/ligas" : seccion.startsWith("torneo") ? "#/torneos" : "#/" + seccion;
+  document.querySelectorAll("#menu a").forEach(a => a.getAttribute("href") === activa ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("otros")?.classList.toggle("activo", ["#/9x9", "#/otros", ...D.clases.map(c => "#/" + c.id)].includes(activa));
+  if (!primera) (inicio ? $("inicio") : pag).querySelector("h1").focus({preventScroll: true});
+  scrollTo(0, porEnlace || primera ? 0 : altura.get(rutaActual) || 0); porEnlace = false;
+}
+history.scrollRestoration = "manual";
+addEventListener("scroll", () => { if (rutaActual === location.hash) altura.set(rutaActual, scrollY); }, {passive: true});
+addEventListener("click", e => { const a = e.target.closest?.('a[href^="#/"]'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) { e.preventDefault(); navegar(a.getAttribute("href")); } });
+addEventListener("hashchange", mostrarRuta);
+let espera = 0;
+addEventListener("resize", () => { cancelAnimationFrame(espera); espera = requestAnimationFrame(() => alRedimensionar?.()); });
+
+function filtrar(id, valor) {               // los filtros valen para Comparar y Jugadores
+  filtros[id] = valor;
+  for (const c of document.querySelectorAll(`[data-filtro=${id}]`)) c.checked = valor;
+  for (const e of [...elegidos.keys()]) if (!visible(J.get(e))) elegidos.delete(e);
+  if (!elegidos.size) elegirPrimero();
+}
+for (const casilla of document.querySelectorAll("[data-filtro]")) {       // al entrar, las casillas siempre parten marcadas
+  const id = casilla.dataset.filtro;
+  try { localStorage.removeItem("ranking-go-filtro-" + id); } catch {}      // borra la elección que guardaban versiones anteriores
+  casilla.checked = filtros[id];
+  casilla.addEventListener("change", () => { filtrar(id, casilla.checked); dibujar(); });
+}
+document.querySelector(".txtNacionales").textContent = GENTE_M;
+document.querySelector(".txtActivos").textContent = `Activos (${D.mesesActivo} meses)`;
+document.querySelector(".txtActivos").parentNode.title = `Jugaron en los ${D.mesesActivo} meses previos al último torneo`;
+$("sub").textContent = D.jugadores.length ? `${D.jugadores.length} jugadores, ${soloTorneos.length} torneos y ${cuenta(L.size, "liga", "ligas")}. Último: ${D.actualizado}, ${dia(D.fecha)}.` : "Todavía no hay torneos.";
+elegirPrimero();
+mostrarRuta();
+</script>
+</body>
+</html>

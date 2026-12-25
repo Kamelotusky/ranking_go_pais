@@ -1,0 +1,15 @@
+# Se crean solos
+publicar/
+reportes/
+__pycache__/
+*.pyc
+*.tmp
+
+# Fotos originales, antes de achicarlas
+perfiles/fotos_originales/
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*

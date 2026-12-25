@@ -1,0 +1,54 @@
+name: Calcular y publicar
+
+# Cada vez que cambia un archivo en main, calcula el ranking y publica la página.
+# En una propuesta de cambios (pull request) solo revisa que no haya errores.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pagina-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  calcular:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Instalar Pillow (achica las fotos)
+        run: python -m pip install pillow
+      - name: Probar el programa
+        run: python -m unittest
+      - name: Revisar los archivos
+        if: github.event_name == 'pull_request'
+        run: python main.py revisar
+      - name: Calcular el ranking y armar la página
+        if: github.event_name != 'pull_request'
+        run: python main.py actualizar
+      - name: Preparar la página
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: publicar
+
+  publicar:
+    if: github.event_name != 'pull_request'
+    needs: calcular
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - id: pagina
+        uses: actions/deploy-pages@v5

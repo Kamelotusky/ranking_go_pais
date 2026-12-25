@@ -1,0 +1,10 @@
+﻿torneo;fecha;ciudad;rondas;tipo;tentativo;descripcion
+Copa Apertura;2025-04-12;Puerto Claro;4;Nacional;;Primer torneo del ejemplo.
+Torneo de Invierno;2025-08-02;Monte Alto;4;Nacional;;
+Campeonato Nacional;2025-11-22;Puerto Claro;5;Nacional;;
+Copa Apertura;2026-04-18;Puerto Claro;4;Nacional;;
+Abierto Internacional;2026-07-11;Monte Alto;4;Internacional;;Cuenta porque su nombre está en internacionales_admitidos, en pais.json.
+Campeonato Nacional;2026-11-21;Villa Serena;5;Nacional;;
+Liga de Clubes, fecha 1;2026-03-07;;;;;
+Liga de Clubes, fecha 2;2026-03-21;;;;;
+Liga de Clubes, fecha 3;2026-04-04;;;;;

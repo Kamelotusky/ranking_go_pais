@@ -54,6 +54,8 @@ No detienen el cálculo. En GitHub están en **Actions**, dentro del paso «Calc
 | Aviso | Qué hacer |
 |---|---|
 | `POSIBLE DUPLICADO` | Si es la misma persona, usa `renombrar "Duplicado" "Correcto" --unir`. Si no, anótalos en `distintos.csv` |
+| `NOMBRE POR REVISAR` | En un `.h9`, no quedó claro dónde termina el apellido. Únelo con guion bajo en el archivo |
+| `REVISAR FECHA` | En un `.h9`, el año del nombre y el de la fecha no coinciden |
 | `REVISAR NIVEL` | Declara 3 o más rangos menos que su rating. Se puede bajar en `ajustes.csv` |
 | `TORNEO REPETIDO`, `OMITIDO` | El mismo torneo está en dos archivos. Deja uno |
 | `PARTIDA REPETIDA` | Se cuenta igual. Revisa que no sea un error de copia |
@@ -86,6 +88,7 @@ No detienen el cálculo. En GitHub están en **Actions**, dentro del paso «Calc
 | `main.py` | Los comandos |
 | `ranking/construir.py` | Lee todo y arma el ranking |
 | `ranking/motor.py`, `ranking/rating.py` | Torneos y fórmula |
+| `ranking/egd.py` | Leer y escribir torneos de la EGD |
 | `ranking/ambito.py` | Qué torneos cuentan y las ligas |
 | `ranking/progreso.py`, `ranking/plantilla.html` | La página |
 | `ranking/publicar.py` | Deja la página en `publicar/` |

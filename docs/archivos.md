@@ -61,7 +61,38 @@ partidas. No influyen en el rating. En `rondas` va una ronda por espacio:
 | `NN+` | El rival no tiene registro |
 | `12?` | No se sabe el resultado |
 
-Es el mismo formato de la tabla de resultados de OpenGotha.
+Es la misma forma de escribir los resultados que usa OpenGotha.
+
+## Torneos en formato EGD (`.h9`)
+
+Es el formato de la European Go Database, que exporta OpenGotha. Un solo archivo en `torneos/` reemplaza al de partidas
+y al de posiciones:
+
+```
+; EV[Copa Apertura]
+; PC[PE, Lima]
+; DT[2027-03-13,2027-03-13]
+; HA[h9]
+; Pl Name                Rk Co Club NBW SOS SOSOS
+   1 Rojas Ana           1k PE LIM    2   1     5   3+  2+
+   2 Diaz Eva            2k PE LIM    1   3     5   4+  1-
+   3 Soto Luis           3k PE LIM    1   3     5   1-  4+
+   4 Mora Juan           4k PE LIM    0   2     4   2-  3-
+```
+
+- **Revisa `EV` y `DT`** antes de subirlo: son el nombre y la fecha con que aparecerá el torneo.
+- Los nombres vienen con el apellido primero. Si el jugador ya está en el ranking, se usa su nombre de siempre. Un
+  apellido de dos palabras se une con guion bajo: `Perez_Lagos Eva`. Sin él, `NOMBRE POR REVISAR` avisa cómo quedó.
+- `5+` es que ganó al jugador N.º 5. Con hándicap se agrega el color y las piedras: `5+/w2`, con Blancas y dando 2.
+- `HA[h9]` son partidas parejas. `HA[h2]` es hándicap según la diferencia de rango menos 2.
+- Cada partida está en la línea de los dos jugadores. Si no dicen lo mismo, no se publica y se indica cuál es.
+- Si `PC` dice que se jugó en otro país, se toma como Internacional: cuenta solo si está entre los admitidos.
+- Si no trae los colores, se anota con Blancas al mejor ubicado. Sin hándicap, el color no cambia el rating.
+
+**Para guardar un torneo en este formato**, en un computador: `python main.py exportar "Copa Apertura"`. Queda en
+`reportes/egd/`. Con `--fecha` se elige entre torneos del mismo nombre; `--clase A`, `--komi 7.5` y `--minutos 60` agregan
+esos datos. Las victorias por ausencia quedan como `0+`. Si el torneo no tiene tabla de posiciones, no se sabe en qué
+ronda fue cada partida: se reparten en rondas posibles y se avisa.
 
 ## Ligas: `ligas.csv`
 

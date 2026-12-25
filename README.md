@@ -41,6 +41,12 @@ Si algo está mal, la ejecución queda en rojo, el error dice el archivo y la l�
 
 Las posiciones finales, ligas, países, fotos y correcciones se explican en [docs/archivos.md](docs/archivos.md).
 
+### ¿Usas OpenGotha?
+
+Es más fácil: exporta el torneo en el formato de la EGD (`.h9`) y sube ese archivo a `torneos/`. Trae las partidas, las
+posiciones y los rangos, así que no hay que llenar ninguna planilla. Los detalles están en
+[docs/archivos.md](docs/archivos.md#torneos-en-formato-egd-h9).
+
 ## Usarlo en un computador
 
 No es obligatorio, pero sirve para revisar antes de subir. Solo necesita Python 3.10 o superior; para achicar
@@ -55,6 +61,7 @@ En Windows basta con abrir **`actualizar.bat`** con doble clic. En Mac o Linux, 
 | `python main.py actualizar --abrir` | Calcula todo, arma la página y la abre |
 | `python main.py ranking --nacionales --meses 24` | Muestra el ranking en la terminal |
 | `python main.py jugador "Ana Rojas"` | Muestra el progreso de un jugador |
+| `python main.py exportar "Copa Apertura"` | Guarda un torneo en el formato de la EGD (`.h9`) |
 | `python main.py renombrar "Ana Roja" "Ana Rojas"` | Cambia un nombre en todos los archivos |
 | `python main.py --carpeta ejemplo actualizar --abrir` | Lo mismo, con el país de ejemplo |
 

@@ -9,11 +9,11 @@ import webbrowser
 from pathlib import Path
 
 from ranking import config as c
-from ranking import (achicar, ambito, construir, internacionales, manuales, nueve, perfiles, progreso,
+from ranking import (achicar, ambito, construir, egd, internacionales, manuales, nueve, perfiles, progreso,
                      publicar, renombrar, reporte)
 from ranking.models import ErrorRanking
-from ranking.motor import Registro
-from ranking.storage import escribir
+from ranking.motor import Registro, normalizar
+from ranking.storage import escribir, leer_fecha
 
 INFORMATIVOS = ("Jugador nuevo", "REINICIO", "SIN RANGO")     # solo van a reportes/avisos.txt
 
@@ -32,6 +32,13 @@ def crear_parser() -> argparse.ArgumentParser:
     ra.add_argument("--nacionales", action="store_true", help="omite a los jugadores de otros países")
     ju = sub.add_parser("jugador", help="muestra el progreso de un jugador, torneo a torneo")
     ju.add_argument("nombre", nargs="+", help="nombre o parte del nombre")
+    ex = sub.add_parser("exportar", help="guarda un torneo en el formato de la EGD (.h9)")
+    ex.add_argument("torneo", help="nombre del torneo o parte de él, entre comillas")
+    ex.add_argument("--fecha", metavar="AAAA-MM-DD", help="para elegir entre torneos con el mismo nombre")
+    ex.add_argument("--colores", action="store_true", help="agrega el color de cada jugador, aunque no haya hándicap")
+    ex.add_argument("--clase", choices=["A", "B", "C", "D"], type=str.upper, default="", help="clase del torneo según la EGF")
+    ex.add_argument("--komi", default="", help="por ejemplo 7.5")
+    ex.add_argument("--minutos", default="", help="tiempo básico por jugador")
     rn = sub.add_parser("renombrar", help="cambia el nombre de un jugador en todos los archivos")
     rn.add_argument("viejo", help="nombre actual completo, entre comillas")
     rn.add_argument("nuevo", help="nombre nuevo, entre comillas")
@@ -99,6 +106,35 @@ def cambiar_nombre(args: argparse.Namespace) -> None:
     print("Listo. Ahora ejecuta: python main.py actualizar")
 
 
+def exportar(args: argparse.Namespace, reg: Registro) -> None:
+    buscado = normalizar(args.torneo)
+    try:
+        fecha = leer_fecha(args.fecha) if args.fecha else None
+    except ValueError as e:
+        raise ErrorRanking(str(e)) from None
+    hay = [t for t in reg.torneos if buscado in normalizar(t.nombre) and fecha in (None, t.fecha)]
+    if exactos := [t for t in hay if normalizar(t.nombre) == buscado]:
+        hay = exactos
+    if not hay:
+        raise ErrorRanking(f"no hay ningún torneo '{args.torneo}'" + (f" con fecha {fecha}" if fecha else ""))
+    if len(hay) > 1:
+        raise ErrorRanking("\n  ".join(["hay varios torneos; agrega --fecha con la del que quieres:",
+                                       *(f"{t.fecha}  {t.nombre}" for t in hay)]))
+    torneo = hay[0]
+    reg.avisos.clear()
+    info = perfiles.cargar_torneos(args.carpeta, reg).get(torneo.id, perfiles.InfoTorneo())
+    clubes = {jid: p.club for jid, p in perfiles.cargar(args.carpeta, reg).items()}
+    texto, avisos = egd.escribir(reg, torneo, info.ciudad, clubes, args.colores, args.clase, args.komi, args.minutos,
+                                 en_el_pais=info.tipo != "Internacional")
+    ruta = args.carpeta / "reportes" / "egd" / f"{torneo.id}.h9"
+    escribir(ruta, texto)
+    for aviso in avisos:
+        print(f"  * {aviso}")
+    print(f"{torneo.nombre} ({torneo.fecha}), guardado en {ruta}")
+    if not (args.clase or args.minutos):
+        print("Para enviarlo a la EGD falta el tiempo de juego: agrega --minutos 60 --komi 7.5, o la clase con --clase A")
+
+
 def ejecutar(args: argparse.Namespace) -> None:
     carpeta = args.carpeta = args.carpeta.resolve()
     if not carpeta.is_dir():
@@ -116,6 +152,9 @@ def ejecutar(args: argparse.Namespace) -> None:
         jugador = progreso.elegir(reg, " ".join(args.nombre))
         print(progreso.a_texto(jugador, progreso.historia(reg).get(jugador.id, [])))
         return
+    if args.comando == "exportar":
+        exportar(args, reg)
+        return
     if args.comando == "ranking":
         if args.meses is not None and args.meses < 1:
             raise ErrorRanking("--meses debe ser 1 o más")
@@ -126,6 +165,9 @@ def ejecutar(args: argparse.Namespace) -> None:
     if guardar:
         perfiles.plantilla(carpeta, reg)            # agrega a las tablas los jugadores y torneos nuevos
         perfiles.plantilla_torneos(carpeta, reg)
+        for tid, a in reg.de_egd.items():
+            tipo = "" if a.pais in ("", c.PAIS) else "Internacional"
+            perfiles.anotar_torneo(carpeta, tid, a.ciudad, len(a.filas[0].rondas), tipo)
         ligas_ = ambito.leer_ligas(carpeta)
         perfiles.carpetas_torneos(carpeta, [t for t in reg.torneos if not ambito.liga(t.nombre, t.fecha, ligas_)["liga"]])
         if resumen := achicar.fotos(carpeta, reg):

@@ -381,6 +381,25 @@ def carpetas_torneos(carpeta: Path, torneos: list[Torneo]) -> int:
     return creadas
 
 
+def anotar_torneo(carpeta: Path, tid: str, ciudad: str, rondas: int, tipo: str = "") -> None:
+    """Escribe en torneos.csv la ciudad, las rondas y el tipo de un torneo, sin tocar lo que ya esté."""
+    tabla = carpeta / "perfiles" / "torneos.csv"
+    leidas, separador = leer_csv(tabla, ["torneo", "fecha"])
+    filas, cambio = [], False
+    for _, f in leidas:
+        try:
+            propio = id_torneo(f["torneo"], leer_fecha(f["fecha"])) == tid
+        except ValueError:
+            propio = False
+        if propio:
+            for clave, valor in (("ciudad", ciudad), ("rondas", str(rondas or "")), ("tipo", tipo)):
+                if valor and not f.get(clave):
+                    f[clave], cambio = valor, True
+        filas.append([f.get(c, "") for c in COLUMNAS_TORNEOS])
+    if cambio:
+        escribir(tabla, a_csv(COLUMNAS_TORNEOS, filas, separador), bom=True)
+
+
 def plantilla_torneos(carpeta: Path, reg: Registro) -> int:
     """Crea torneos.csv o le agrega los torneos que falten. Devuelve cuántos agregó."""
     tabla, filas, separador = carpeta / "perfiles" / "torneos.csv", [], ";"

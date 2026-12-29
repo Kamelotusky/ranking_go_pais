@@ -63,6 +63,17 @@ class Egd(unittest.TestCase):
         a = egd.leer(TABLA, "x.h9", nombre="Otra", fecha=date(2027, 1, 1))
         self.assertEqual((a.nombre, a.fecha), ("Otra", date(2027, 1, 1)))
 
+    def test_rondas_reconstruidas(self):
+        # Todos contra todos de 8: caben en 7 rondas, y un reparto apurado usa más
+        pares = [(i, j) for i in range(8) for j in range(i + 1, 8)]
+        for orden in (pares, pares[::-1], sorted(pares, key=lambda p: (p[1] * 5 % 7, p[0]))):
+            filas = egd._repartir([(a, b, "+") for a, b in orden], 8)
+            self.assertEqual({len(f) for f in filas}, {7})
+            self.assertEqual(sorted((i, r.rival) for i, f in enumerate(filas) for r in f if r.resultado == "+"), pares)
+        a = self.leer("; Rondas reconstruidas\n" + CAB + TABLA)
+        self.assertEqual(egd.posiciones(a)[0][2:], [1, "Ana Rojas", "CL", "", "", "", "", ""])
+        self.assertEqual(len(egd.partidas(a)), 4)
+
     def test_ida_y_vuelta(self):
         a = self.leer(CAB + "1 Rojas Ana 1d CL TGN 2 2+/w4 0+\n2 Soto Luis 4k AR TGN 1 1-/b4 3+/b0\n3 Mora Juan 3k CL TGN 0 0- 2-/w0\n")
         from ranking.models import FilaPartida, TorneoLeido

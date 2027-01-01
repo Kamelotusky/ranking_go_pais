@@ -1149,7 +1149,7 @@ function paginaPortada(pag) {
 }
 // --- Info: cómo se calcula el rating y qué torneos cuentan. Los datos del país vienen de pais.json ---------
 // Quien desarrolló la aplicación. Quien mantiene este ranking sale de pais.json
-const CREADOR = "Francisco González (Kamelotusky)";
+const CREADOR = "Francisco González";
 function paginaInfo(pag) {
   const parrafo = (...x) => { const p = el("p"); p.append(...x); return p; }, sub = t => el("h3", "", t);
   const lista = (tipo, clase, filas) => { const l = el(tipo, clase); filas.forEach(x => { const li = el("li"); Array.isArray(x) ? li.append(el("b", "", x[0]), " ", ...x.slice(1)) : li.append(x); l.append(li); }); return l; };
@@ -1232,6 +1232,17 @@ bonus    = ln(1 + exp((2300 \u2212 r) / 80)) / 5`),
     parrafo("Fue desarrollada por ", el("b", "", CREADOR), " para el Ranking de Go de Chile.", propia ? ` Él también la mantiene${desdeCuando}.` : ""));
   if (nombre && !propia) sobre.append(parrafo("Este ranking es mantenido por ", el("b", "", nombre), desdeCuando + "."));
   if (correo) { const a = el("a", "enlace", correo); a.href = "mailto:" + correo; a.style.display = "inline"; sobre.append(parrafo("Para avisar de un error o enviar un torneo, escribe a ", a, ".")); }
+  sobre.append(sub("Cómo funciona"),
+    parrafo("Los resultados de los torneos se guardan en archivos CSV, como los de Excel. Un programa los lee, calcula el rating y arma esta página. No usa servidor propio ni base de datos."),
+    sub("Con qué está hecha"),
+    lista("ul", "reglas", [
+      ["Python:", "el programa que calcula el ranking. Usa solo lo que Python ya trae, más Pillow para achicar las fotos."],
+      ["HTML, CSS y JavaScript:", "la página, sin programas de terceros. Los gráficos, la calculadora y los PDF se hacen en tu navegador."],
+      ["GitHub:", "guarda los archivos, ejecuta el programa con cada cambio y publica la página."]]),
+    sub("Requisitos"),
+    lista("ul", "reglas", [
+      ["Para verla:", "un navegador actualizado, en computador o celular. No hay que instalar nada ni registrarse."],
+      ["Para ejecutar el programa:", "Python 3.10 o superior en un computador, o solo una cuenta de GitHub."]]));
 
   pag.append(caja("info", titulo("Cómo funciona el ranking"), el("p", "sub", "Cómo se calcula el rating, qué torneos y ligas se usan, y por qué."), ...guias, calculo, reglas, incertidumbre, cuentan, noCuentan, sobre));
 }

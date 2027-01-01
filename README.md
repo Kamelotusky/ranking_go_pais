@@ -79,5 +79,5 @@ En Windows basta con abrir **`actualizar.bat`** con doble clic. En Mac o Linux, 
 
 ## Origen y licencia
 
-Basado en el sistema del Ranking de Go de Chile, creado por Francisco González (Kamelotusky).
+Basado en el sistema del Ranking de Go de Chile, creado por Francisco González.
 Licencia [MIT](LICENSE): se puede usar, copiar y modificar, conservando el aviso de autoría.

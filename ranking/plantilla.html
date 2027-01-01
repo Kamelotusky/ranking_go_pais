@@ -1148,6 +1148,8 @@ function paginaPortada(pag) {
   pag.append(presenta, accesos, caja("portada", caja("", top, ...galeria), caja("", torneos, numeros)));
 }
 // --- Info: cómo se calcula el rating y qué torneos cuentan. Los datos del país vienen de pais.json ---------
+// Quien desarrolló la aplicación. Quien mantiene este ranking sale de pais.json
+const CREADOR = "Francisco González (Kamelotusky)";
 function paginaInfo(pag) {
   const parrafo = (...x) => { const p = el("p"); p.append(...x); return p; }, sub = t => el("h3", "", t);
   const lista = (tipo, clase, filas) => { const l = el(tipo, clase); filas.forEach(x => { const li = el("li"); Array.isArray(x) ? li.append(el("b", "", x[0]), " ", ...x.slice(1)) : li.append(x); l.append(li); }); return l; };
@@ -1225,9 +1227,9 @@ bonus    = ln(1 + exp((2300 \u2212 r) / 80)) / 5`),
   const guias = manuales.length ? [panel("Manuales para descargar", tabla([["Manual"], ["Para quién es"], ["Archivo", 0, "opc"]], manuales))] : [];
 
   // Quién hizo la aplicación y quién mantiene este ranking (lo segundo sale de pais.json)
-  const creador = "Francisco González (Kamelotusky)", {nombre, desde, correo} = D.autor || {}, propia = nombre === creador, desdeCuando = desde ? " desde " + desde : "";
+  const {nombre, desde, correo} = D.autor || {}, propia = nombre === CREADOR, desdeCuando = desde ? " desde " + desde : "";
   const sobre = panel("Sobre esta aplicación",
-    parrafo("Fue desarrollada por ", el("b", "", creador), " para el Ranking de Go de Chile.", propia ? ` Él también la mantiene${desdeCuando}.` : ""));
+    parrafo("Fue desarrollada por ", el("b", "", CREADOR), " para el Ranking de Go de Chile.", propia ? ` Él también la mantiene${desdeCuando}.` : ""));
   if (nombre && !propia) sobre.append(parrafo("Este ranking es mantenido por ", el("b", "", nombre), desdeCuando + "."));
   if (correo) { const a = el("a", "enlace", correo); a.href = "mailto:" + correo; a.style.display = "inline"; sobre.append(parrafo("Para avisar de un error o enviar un torneo, escribe a ", a, ".")); }
 
@@ -1245,7 +1247,7 @@ function paginaGaleria(pag) {
   const {nombre, desde, correo} = D.autor || {}, pie = el("footer"), d = el("div"), linea = (...x) => { const p = el("p"); p.append(...x); d.append(p); };
   if (nombre || correo) {
     linea(el("b", "", SITIO.titulo)); pie.id = "autoria";
-    if (nombre) linea(`Mantenido por ${nombre}${desde ? " desde " + desde : ""}.`);
+    if (nombre) linea(`${nombre === CREADOR ? "Desarrollado y mantenido" : "Mantenido"} por ${nombre}${desde ? " desde " + desde : ""}.`);
     if (correo) { const a = el("a", "enlace", correo); a.href = "mailto:" + correo; a.style.display = "inline"; linea("¿Encontraste un error o falta un torneo? Escribe a ", a, "."); }
     pie.append(d); $("pagina").after(pie); if ($("inicio").compareDocumentPosition(pie) & Node.DOCUMENT_POSITION_PRECEDING) $("inicio").after(pie);
   }

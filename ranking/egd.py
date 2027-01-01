@@ -18,17 +18,17 @@ from . import rating as rt
 from .models import ErrorRanking, Torneo
 from .motor import Registro, id_torneo, normalizar
 from .pais_codigo import codigo
-from .storage import a_csv, leer_fecha
+from .storage import leer_fecha
 
 RECONSTRUIDAS = "rondas reconstruidas"      # comentario de los archivos que no traen las rondas verdaderas
 EXTENSIONES = {f".h{n}" for n in range(10)}
-COLUMNAS_PARTIDAS = ["torneo", "fecha", "blancas", "negras", "handicap", "ganador", "rango_blancas", "rango_negras"]
 COLUMNAS_POSICIONES = ["torneo", "fecha", "posicion", "jugador", "pais", "puntos", "mms", "sos", "sosos", "rondas"]
 _DATO = re.compile(r"^\s*;\s*([A-Z]{2})\s*\[(.*?)\]\s*$")
 _LINEA = re.compile(r"^\s*(?:(\d+)\s+)?([^\W\d].*?)\s+(\d{1,2}\s*[kdpKDP])(?:\s+(.*))?$")
 _RONDA = re.compile(r"^(\d+)([+=?-])(!?)(?:/([bwBW])(\d?))?(!?)$")
 _NUMERO = re.compile(r"^-?\d+(?:[.,]\d+)?½?$|^½$")
 _CRITERIO = re.compile(r"SOSOS|SODOS|SOSM\d?|SOS|MMS|NBW|[A-Z]+")
+_CABECERA = re.compile(r"\s*;\s*\S+\s+(?:Name|Nombre|Jugador)\b.*?\bClub\b\s*(.*)$", re.IGNORECASE)     # "; Pl Name Rk Co Club MMS SOS SOSOS"
 _PARTICULAS = {"de", "del", "la", "las", "los", "san", "van", "von", "da", "dos", "di"}
 
 
@@ -111,7 +111,7 @@ def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date |
             continue
         if linea.lstrip().startswith(";"):
             reconstruidas = reconstruidas or RECONSTRUIDAS in normalizar(linea)
-            if m := re.match(r"\s*;\s*Pl\s+Name\s+Rk\s+Co\s+Club\s*(.*)$", linea, re.IGNORECASE):
+            if m := _CABECERA.match(linea):
                 criterios = [x.lower() for x in _CRITERIO.findall(m[1].upper())]
             continue
         linea = linea.split(";")[0]
@@ -143,6 +143,7 @@ def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date |
     reduccion = int(m[m.lastindex or 0]) if m else 9
 
     claves, filas, numeros, sueltas = _claves(conocidos), [], {}, []
+    sin_titulo = False
     for n, m in crudas:
         ultimo = max(numeros, default=0)
         lugar = int(m[1]) if m[1] else 0
@@ -166,10 +167,14 @@ def leer(texto: str, archivo: str, conocidos=(), nombre: str = "", fecha: date |
         while resto and _NUMERO.match(resto[-1]):
             valores.insert(0, resto.pop())
         fila.criterios = dict(zip(criterios, valores))
+        sin_titulo = sin_titulo or bool(valores and not criterios)
         if any(x[:1].isdigit() and x[-1:] in "+-=" for x in resto):
             errores.append(f"línea {n}: hay una ronda que no se reconoce en '{' '.join(resto)}'")
         filas.append(fila)
         sueltas.append((n, rondas))
+    if sin_titulo and not reconstruidas:
+        avisos.append("DESEMPATES: el archivo no dice qué es cada columna (MMS, SOS, SOSOS) y no se muestran; "
+                      "falta la línea ; Pl Name Rk Co Club MMS SOS SOSOS")
     if not filas and not errores:
         errores.append("no tiene jugadores")
     if len({len(r) for _, r in sueltas}) > 1:
@@ -262,13 +267,6 @@ def posiciones(a: Archivo) -> list[list]:
         salida.append([a.nombre, a.fecha.isoformat(), f.posicion, f.nombre, f.pais, x.get("nbw") or f"{puntos:g}",
                        x.get("mms", ""), x.get("sos", ""), x.get("sosos", ""), rondas])
     return salida
-
-
-def a_csvs(a: Archivo) -> tuple[str, str]:
-    juegos = partidas(a)
-    if not juegos:
-        raise ErrorRanking(f"'{a.nombre}' no tiene ninguna partida jugada")
-    return a_csv(COLUMNAS_PARTIDAS, juegos, ";"), a_csv(COLUMNAS_POSICIONES, posiciones(a), ";")
 
 
 def ya_cargado(a: Archivo, reg: Registro) -> Torneo | None:

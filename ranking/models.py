@@ -18,6 +18,7 @@ class Jugador:
     club: str = ""                  # columna antigua; se conserva si tiene datos
     rating: float | None = None     # None: aún sin rating inicial
     partidas: int = 0
+    mujer: bool = False             # de jugadoras.csv; solo para mostrar el símbolo
 
 
 @dataclass

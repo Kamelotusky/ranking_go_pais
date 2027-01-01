@@ -34,6 +34,14 @@ class Fotos(unittest.TestCase):
             perfiles.guardar_fotos({}, raiz / "fotos", info)
             self.assertEqual(len(list((raiz / "fotos").iterdir())), 5)
 
+    def test_comentario_al_final(self):
+        """Algunas fotos de WhatsApp traen un comentario vacío justo antes del final: no están dañadas."""
+        foto = FOTO.replace(b"%c", b"1")
+        self.assertEqual(perfiles.limpiar(foto[:-2] + b"\xff\xfe\x00\x03\x00\xff\xd9"), (foto, "jpg"))
+        for cortada in (foto[:-2], foto[:-2] + b"\xff\xfe"):
+            with self.assertRaises(ValueError):
+                perfiles.limpiar(cortada)
+
     def test_foto_bloqueada(self):
         """OneDrive puede impedir la lectura un momento: se reintenta, y si no se puede, solo avisa."""
         reg = Registro()

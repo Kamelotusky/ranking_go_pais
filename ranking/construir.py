@@ -82,6 +82,7 @@ def armar(carpeta: Path) -> Registro:
     reg.incorporar(cuentan)
     _ajustes(carpeta, reg)
     _paises(carpeta, reg)
+    _jugadoras(carpeta, reg)
     for a in de_egd:
         if otro := egd.ya_cargado(a, reg):
             raise ErrorRanking(f"{a.archivo}: '{a.nombre}' ({a.fecha}) tiene las mismas partidas que '{otro.nombre}' ({otro.fecha}). "
@@ -90,6 +91,19 @@ def armar(carpeta: Path) -> Registro:
     resultados.cargar(carpeta / "resultados", reg, [
         (a.archivo, [dict(zip(egd.COLUMNAS_POSICIONES, map(str, f))) for f in egd.posiciones(a)]) for a in reg.de_egd.values()])
     return reg
+
+
+def _jugadoras(carpeta: Path, reg: Registro) -> None:
+    for linea, f in _tabla(carpeta, "jugadoras.csv", ["jugador"], reg):
+        try:
+            jugador = reg.buscar(f["jugador"])
+        except ErrorRanking as e:
+            reg.avisos.append(f"JUGADORAS: jugadoras.csv, línea {linea}: {e}")
+            continue
+        if jugador:
+            jugador.mujer = True
+        else:
+            reg.avisos.append(f"JUGADORAS: jugadoras.csv, línea {linea}: '{f['jugador']}' no está registrada")
 
 
 def _paises(carpeta: Path, reg: Registro) -> None:

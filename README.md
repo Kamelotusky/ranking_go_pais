@@ -4,7 +4,7 @@ Sistema para que un país calcule y publique su ranking de Go (Baduk, Weiqi). Su
 cada torneo y GitHub hace el resto: calcula el rating con la fórmula de la Federación Europea de Go
 (EGF, versión 2021) y publica la página. Sin servidor, sin base de datos y sin instalar nada.
 
-La página, en español, incluye ranking, progreso de cada jugador, comparación, torneos, ligas, 9x9, otros
+La página, en español, incluye ranking, progreso de cada jugador, comparación, calculadora, torneos, ligas, 9x9, otros
 campeonatos, fotos y descargas en PDF.
 
 El repositorio viene **sin datos**. La carpeta `ejemplo/` tiene un país inventado para probar.

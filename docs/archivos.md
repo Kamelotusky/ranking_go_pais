@@ -10,12 +10,14 @@ se comparan sin distinguir tildes ni mayúsculas, pero deben estar completos y s
 | `resultados/` | Posiciones finales | No |
 | `ligas/` y `ligas.csv` | Partidas de ligas, y cómo se agrupan | No |
 | `paises.csv` | Jugadores extranjeros | No |
+| `jugadoras.csv` | Jugadoras, para mostrar el símbolo ♀ | No |
 | `ajustes.csv` | Niveles corregidos a mano | No |
 | `distintos.csv` | Nombres parecidos de personas distintas | No |
 | `perfiles/` | Clubes, descripciones, ciudades y fotos | No |
 | `torneos_9x9/`, `resultados_9x9/` | Torneos 9x9: se muestran, no cuentan | No |
 | `torneos_internacionales/`, `resultados_internacionales/`, `internacionales.csv` | KPMC, WAGC y otros que no cuentan | No |
 | `manuales/` | PDF para descargar desde la página Info | No |
+| `compartir.png`, `icono.png`, `logo.png` | Imagen al compartir, ícono y logo | No |
 | `publicar/`, `reportes/` | Se crean solos. No se editan ni se suben | |
 
 ## `pais.json`
@@ -109,9 +111,19 @@ Liga de Clubes;2027-01-01;2027-12-31;Liga de Clubes 2027;fechas
 ## Correcciones
 
 - **`paises.csv`** (`jugador;pais`): solo extranjeros, con el código de dos letras. Usa `?` si no sabes cuál es.
+- **`jugadoras.csv`** (`jugador`): un nombre por línea. Agrega el símbolo ♀ junto a su nombre; no cambia nada más.
 - **`ajustes.csv`** (`jugador;rango;fecha;motivo`): cambia un nivel desde esa fecha. Con la fecha vacía, corrige el
   nivel desde su debut. El motivo se muestra en la página.
 - **`distintos.csv`** (`jugador;otro`): dos nombres parecidos que son personas distintas. Así no se vuelve a avisar.
+
+## Imagen al compartir e ícono
+
+Van junto a `pais.json` y son opcionales:
+
+- `compartir.png`: aparece en WhatsApp y redes. Conviene que mida 1200 x 630 píxeles. Necesita `"direccion"` en
+  `pais.json`, con la dirección completa de la página.
+- `icono.png`: el de la pestaña del navegador. Cuadrado, de 192 píxeles o más.
+- `logo.png`: el de la barra de arriba, cuadrado. Si falta, se usa `icono.png`.
 
 ## Perfiles y fotos
 

@@ -41,6 +41,12 @@ class Egd(unittest.TestCase):
         a = self.leer(CAB + TABLA.replace("Perez_Lagos Eva Maria", "Perez Lagos Eva      "))
         self.assertIn("NOMBRE POR REVISAR", a.avisos[0])
 
+    def test_titulos_de_las_columnas(self):
+        igual = egd.posiciones(self.leer(CAB + TABLA))
+        otro = self.leer(CAB + TABLA.replace("Pl Name  ", "Pl Nombre"))
+        self.assertEqual((egd.posiciones(otro), otro.avisos), (igual, []))
+        self.assertIn("DESEMPATES", self.leer(CAB + TABLA.split("\n", 1)[1]).avisos[0])
+
     def test_colores_handicap_byes_y_ausencias(self):
         a = self.leer(CAB + "1 Rojas Ana 1d CL TGN 2 2+/w4 0+ 3+!\n2 Soto Luis 4k CL TGN 1 1-/b4 3= 0-\n3 Mora Juan 3k CL TGN 0 0- 2= 1-!\n")
         self.assertEqual([x[2:6] for x in egd.partidas(a)], [["Ana Rojas", "Luís Soto", 4, "B"], ["Luís Soto", "Juan Mora", 0, "E"]])

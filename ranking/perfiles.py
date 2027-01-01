@@ -61,14 +61,16 @@ def _limpiar_jpg(datos: bytes) -> bytes:
     """Conserva solo la imagen, su perfil de color y la orientación."""
     partes, orientacion, i = [], 1, 2
     while True:
-        if i + 4 > len(datos) or datos[i] != 0xFF:
+        if i + 2 > len(datos) or datos[i] != 0xFF:
             raise ValueError("el JPG está dañado")
         marca = datos[i + 1]
         if marca == 0xFF:                               # relleno
             i += 1
             continue
-        if marca == 0xD9:
+        if marca == 0xD9:                               # fin: son los dos últimos bytes, sin largo
             break
+        if i + 4 > len(datos):
+            raise ValueError("el JPG está incompleto")
         fin = i + 2 + struct.unpack(">H", datos[i + 2:i + 4])[0]
         bloque, cuerpo = datos[i:fin], datos[i + 4:fin]
         if marca == 0xE1 and cuerpo.startswith(b"Exif\0\0"):

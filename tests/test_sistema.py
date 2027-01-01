@@ -119,6 +119,43 @@ class Sistema(unittest.TestCase):
         self.escribir("publicar/privado.txt", "x")
         self.assertIn("privado.txt", self.correr("actualizar", codigo=1))
 
+    def test_margen(self):
+        muchas = "".join(f"T{i};2025-{i:02d}-10;Ana Paz;Luis Rey;0;{'BN'[i % 2]};1k;1k\n" for i in range(1, 13))
+        self.escribir("torneos/a.csv", CAB + muchas + "T13;2025-12-20;Ana Paz;Eva Sol;0;B;1k;1k\n")
+        self.correr("actualizar")
+        margen = lambda: {x["nombre"]: x["margen"] for x in self.datos()["jugadores"]}
+        antes = margen()
+        self.assertLess(antes["Ana Paz"], antes["Eva Sol"])
+        self.escribir("torneos/b.csv", CAB + "T14;2027-12-20;Eva Sol;Luis Rey;0;B;1k;1k\n")
+        self.correr("actualizar")
+        self.assertGreater(margen()["Ana Paz"], antes["Ana Paz"])
+        filas = [x.split(";") for x in (self.dir / "publicar/ranking.csv").read_text(encoding="utf-8-sig").splitlines()]
+        self.assertEqual(filas[0][-2:], ["incertidumbre", "provisional"])
+        self.assertEqual({x[2]: x[-1] for x in filas[1:]}, {"Ana Paz": "no", "Luis Rey": "no", "Eva Sol": "si"})
+
+    def test_jugadoras(self):
+        self.escribir("torneos/a.csv", CAB + "T;2025-01-10;Ana Paz;Luis Rey;0;B;1k;1k\n")
+        self.escribir("jugadoras.csv", "jugador\nana paz\nNadie Aquí\n")
+        self.assertIn("'Nadie Aquí' no está registrada", self.correr("actualizar"))
+        self.assertEqual({j["nombre"]: j["mujer"] for j in self.datos()["jugadores"]}, {"Ana Paz": True, "Luis Rey": False})
+
+    def test_compartir(self):
+        pagina = lambda: (self.dir / "publicar/index.html").read_text(encoding="utf-8")
+        self.correr("actualizar")
+        self.assertNotIn("og:image", pagina())
+        self.assertNotIn('rel="icon"', pagina())
+        self.assertNotIn("{{", pagina().split("const D =")[0])
+        datos = json.loads((self.dir / "pais.json").read_text(encoding="utf-8"))
+        self.escribir("pais.json", json.dumps({**datos, "direccion": "https://x.github.io/r"}))
+        for x in ("compartir.png", "icono.png", "logo.png"):
+            (self.dir / x).write_bytes(b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" + (1200).to_bytes(4, "big") + (630).to_bytes(4, "big"))
+        self.correr("actualizar")
+        self.assertIn('property="og:image:width" content="1200"', pagina())
+        self.assertIn('content="https://x.github.io/r/compartir.png?v=', pagina())
+        self.assertIn('<strong><img src="logo.png?v=', pagina())
+        self.assertIn('rel="icon" type="image/png" href="icono.png?v=', pagina())
+        self.assertTrue((self.dir / "publicar/compartir.png").exists() and (self.dir / "publicar/icono.png").exists())
+
     def test_pais_json(self):
         for malo in ("{", '{"codigo": "PER"}', '{"codig": "PE"}', '{"meses_activo": "24"}', '{"otros_torneos": [{"id": "info", "nombre": "x", "contiene": ["x"]}]}'):
             self.escribir("pais.json", malo)

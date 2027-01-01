@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import config as c
-from . import ambito, nueve
+from . import ambito, confianza, nueve, publicar
 from .models import ErrorRanking, Jugador, Torneo
 from .motor import Registro, normalizar
 from .perfiles import InfoTorneo, Perfil
@@ -209,22 +209,26 @@ def a_html(reg: Registro, perfiles: dict[str, Perfil] | None = None,
            info: dict[str, InfoTorneo] | None = None,
            torneos_9x9: list[nueve.Torneo9x9] | None = None, ligas: list[tuple] | None = None,
            otros: list[tuple[nueve.Torneo9x9, dict]] | None = None,
-           manuales: list[dict] | None = None) -> str:
+           manuales: list[dict] | None = None, imagenes: dict[str, bytes] | None = None) -> str:
     """Página autónoma: no necesita internet; solo las fotos (fotos/) y los manuales (manuales/) van aparte."""
     perfiles, info = perfiles or {}, info or {}
     pasos = historia(reg)
+    margen, margen_paso = confianza.calcular(reg)
     clave = {jid: f"j{n}" for n, jid in enumerate(reg.jugadores, 1)}
     orden = sorted(pasos, key=lambda i: (-reg.jugadores[i].rating, reg.jugadores[i].nombre))
     activos_desde = meses_atras(reg.torneos[-1].fecha, c.MESES_ACTIVO) if reg.torneos else ""
     datos = {
         "activosDesde": str(activos_desde),
         "mesesActivo": c.MESES_ACTIVO,
+        "formula": {"beta": c.BETA_FACTOR, "tope": c.BETA_TOPE, "conDivisor": c.CON_DIVISOR, "conExponente": c.CON_EXPONENTE,
+                    "bonusCentro": c.BONUS_CENTRO, "bonusEscala": c.BONUS_ESCALA, "bonusDivisor": c.BONUS_DIVISOR,
+                    "minimo": c.RATING_MINIMO, "porRango": c.PUNTOS_POR_RANGO, "handicapMaximo": c.HANDICAP_MAXIMO},
         "actualizado": reg.torneos[-1].nombre if reg.torneos else "",
         "fecha": reg.torneos[-1].fecha.isoformat() if reg.torneos else "",
         "jugadores": [{"id": clave[i], "pos": n, "nombre": reg.jugadores[i].nombre,
-                       "pais": reg.jugadores[i].pais or c.PAIS,
+                       "pais": reg.jugadores[i].pais or c.PAIS, "margen": margen.get(i, 0), "mujer": reg.jugadores[i].mujer,
                        **_perfil(perfiles.get(i)), "rangoInicial":
-                       rating_a_rango(pasos[i][0].antes), "pasos": [vars(p) for p in pasos[i]]}
+                       rating_a_rango(pasos[i][0].antes), "pasos": [{**vars(p), "margen": margen_paso.get((i, p.torneo_id))} for p in pasos[i]]}
                       for n, i in enumerate(orden, 1)],
         "torneos": [_torneo(reg, t, clave, info.get(t.id, InfoTorneo()), ligas or []) for t in reversed(reg.torneos)],
         "sitio": {"pais": c.PAIS, "nombre": c.NOMBRE_PAIS, "gentilicio": c.GENTILICIO, "titulo": c.TITULO,
@@ -241,4 +245,6 @@ def a_html(reg: Registro, perfiles: dict[str, Perfil] | None = None,
     # "<" escapado: un nombre nunca puede cerrar la etiqueta <script>
     texto = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     pagina = PLANTILLA.read_text(encoding="utf-8").replace("{{TITULO}}", html.escape(c.TITULO))
+    pagina = pagina.replace("{{COMPARTIR}}", publicar.etiquetas(imagenes or {}), 1)
+    pagina = pagina.replace("{{ICONO}}", publicar.logo(imagenes or {}), 1)
     return pagina.replace("/*DATOS*/null", texto, 1)

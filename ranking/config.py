@@ -28,6 +28,12 @@ HANDICAP_MAXIMO = 9
 SIMILITUD_NOMBRES = 0.85        # umbral para avisar de posibles duplicados
 MOSTRAR_SOS = True              # SOS y SOSOS calculados en torneos sin tabla oficial; False los quita
 
+# --- Incertidumbre (±): solo informa, no cambia ningún rating (ver ranking/confianza.py) ---
+PARTIDAS_PROVISIONAL = 12       # con menos partidas, ranking.csv anota el rating como provisional
+INCERTIDUMBRE_DEBUT = 1.1       # elegida porque mejor predice las 5.917 partidas del ranking de Chile, 2009-2026
+INCERTIDUMBRE_ANUAL = 0.3       # cuánto crece por año; entre 0,1 y 0,5 predicen casi igual, así que es aproximado
+CONFIANZA = 1.0                 # una desviación, como la AGA: 2 de cada 3 casos (1.96 sería 95 %)
+
 # --- Tamaño de las fotos (ver ranking/achicar.py) ---
 LADO_FOTO_TORNEO = 1600         # píxeles del lado más largo; una foto más grande se achica
 LADO_FOTO_JUGADOR = 800
@@ -40,10 +46,10 @@ POR_DEFECTO = {
     "autor": "", "autor_desde": "", "contacto": "", "meses_activo": 24,
     "liga_equipos": {"prefijo": "", "nombre": "", "descripcion": ""},
     "internacionales_admitidos": [], "por_que_internacionales": "",
-    "otros_torneos": [], "manuales": [], "patron_privado": "",
+    "otros_torneos": [], "manuales": [], "patron_privado": "", "direccion": "",
 }
 RESERVADAS = {"comparar", "galeria", "jugadores", "jugador", "torneos", "torneo", "ligas", "liga",
-              "9x9", "otros", "info"}
+              "9x9", "otros", "info", "calculadora"}
 
 
 def cargar(carpeta: Path) -> None:
@@ -74,6 +80,9 @@ def cargar(carpeta: Path) -> None:
         re.compile(datos["patron_privado"])
     except re.error as e:
         raise ErrorRanking(f"pais.json: 'patron_privado' no es una expresión válida ({e})") from None
+    direccion = str(datos["direccion"])
+    if direccion and not re.fullmatch(r"https://[^\s\"'<>?#]+", direccion):
+        raise ErrorRanking("pais.json: 'direccion' debe ser la dirección de la página, como https://usuario.github.io/ranking/")
     for x in datos["otros_torneos"]:
         if not isinstance(x, dict) or not x.get("nombre") or not isinstance(x.get("contiene"), list) or not x["contiene"] \
                 or not re.fullmatch(r"[a-z0-9-]+", str(x.get("id", ""))) or x["id"] in RESERVADAS:
@@ -89,7 +98,8 @@ def cargar(carpeta: Path) -> None:
         MESES_ACTIVO=meses, LIGA_EQUIPOS={**POR_DEFECTO["liga_equipos"], **datos["liga_equipos"]},
         INTERNACIONALES_ADMITIDOS=datos["internacionales_admitidos"],
         POR_QUE_INTERNACIONALES=datos["por_que_internacionales"],
-        OTROS_TORNEOS=datos["otros_torneos"], MANUALES=datos["manuales"], PATRON_PRIVADO=datos["patron_privado"])
+        OTROS_TORNEOS=datos["otros_torneos"], MANUALES=datos["manuales"], PATRON_PRIVADO=datos["patron_privado"],
+        DIRECCION=direccion.rstrip("/") + "/" if direccion else "")
 
 
 cargar(Path("/no-existe"))      # valores por defecto hasta que main.py indique la carpeta

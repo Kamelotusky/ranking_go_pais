@@ -175,14 +175,14 @@ def ejecutar(args: argparse.Namespace) -> None:
     datos, info = perfiles.cargar(carpeta, reg), perfiles.cargar_torneos(carpeta, reg)
     nueves, otros = nueve.cargar(carpeta, reg), internacionales.cargar(carpeta, reg)
     ligas, guias = ambito.leer_ligas(carpeta), manuales.cargar(carpeta, reg)
-    html = progreso.a_html(reg, datos, info, nueves, ligas, otros, guias)
+    html = progreso.a_html(reg, datos, info, nueves, ligas, otros, guias, imagenes := publicar.leer_imagenes(carpeta))
     publicar.revisar(html)
     texto = mostrar_avisos(reg)
     resumen = (f"{c.TITULO}: {len(reg.ultimo)} jugadores y {len(reg.torneos)} {'torneo' if len(reg.torneos) == 1 else 'torneos'}"
                + (f", hasta el {ultimo.fecha}." if ultimo else ". Todavía no hay torneos: deja el primero en torneos/."))
     if guardar:
         tabla = reporte.a_texto_csv(reporte.armar(reg, ultimo), ";")
-        ruta = publicar.preparar(carpeta, html, tabla, datos, info, guias)
+        ruta = publicar.preparar(carpeta, html, tabla, datos, info, guias, imagenes)
         escribir(carpeta / "reportes" / "avisos.txt", texto, bom=True)
         print(f"{resumen}\nPágina lista: {ruta}")
         if args.abrir:
